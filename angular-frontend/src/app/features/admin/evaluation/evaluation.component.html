@@ -1,0 +1,122 @@
+<div class="min-h-screen bg-grid-pattern pb-20">
+  <header class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between bg-white border-b border-black/5 backdrop-blur-md">
+    <div>
+      <h1 class="text-lg font-bold text-foreground">Lawyer Analytics</h1>
+      <p class="text-xs text-muted-foreground">Monitor your performance, cases handled, and efficiency gains</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        *ngFor="let range of timeRanges"
+        (click)="setTimeRange(range)"
+        [ngClass]="timeRange === range ? 'bg-primary text-white shadow-sm' : 'bg-black/5 text-muted-foreground hover:bg-black/10'"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+      >
+        {{ range }}
+      </button>
+    </div>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-2xl mx-auto">
+    <!-- KPIs -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="p-2 rounded-lg bg-success/10 text-success"><lucide-icon [img]="icons.Trophy" [size]="18"></lucide-icon></div>
+          <p class="text-xs font-semibold text-muted-foreground uppercase">Win Rate</p>
+        </div>
+        <h3 class="text-2xl font-bold text-foreground">88.0%</h3>
+        <p class="text-xs text-success mt-1 flex items-center gap-1"><lucide-icon [img]="icons.TrendingUp" [size]="12"></lucide-icon> +3.0% vs last period</p>
+      </div>
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="p-2 rounded-lg bg-primary/10 text-primary"><lucide-icon [img]="icons.Briefcase" [size]="18"></lucide-icon></div>
+          <p class="text-xs font-semibold text-muted-foreground uppercase">Active Cases</p>
+        </div>
+        <h3 class="text-2xl font-bold text-foreground">42</h3>
+        <p class="text-xs text-success mt-1 flex items-center gap-1"><lucide-icon [img]="icons.TrendingUp" [size]="12"></lucide-icon> +7 new cases this month</p>
+      </div>
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="p-2 rounded-lg bg-info/10 text-info"><lucide-icon [img]="icons.Clock" [size]="18"></lucide-icon></div>
+          <p class="text-xs font-semibold text-muted-foreground uppercase">Research Hrs Saved</p>
+        </div>
+        <h3 class="text-2xl font-bold text-foreground">140 hrs</h3>
+        <p class="text-xs text-muted-foreground mt-1">Using NyayaMitra AI</p>
+      </div>
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="p-2 rounded-lg text-warning" style="background: rgba(234, 179, 8, 0.1)"><lucide-icon [img]="icons.Star" [size]="18"></lucide-icon></div>
+          <p class="text-xs font-semibold text-muted-foreground uppercase">Client Satisfaction</p>
+        </div>
+        <h3 class="text-2xl font-bold text-foreground">4.9/5</h3>
+        <p class="text-xs text-muted-foreground mt-1">Based on 32 recent reviews</p>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 lg:col-span-2">
+        <h3 class="text-sm font-bold text-foreground mb-6 uppercase tracking-wider">Win Rate Over Time</h3>
+        <div class="h-72 w-full relative">
+          <canvas #accuracyChart></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+        <h3 class="text-sm font-bold text-foreground mb-6 uppercase tracking-wider">Case Outcomes</h3>
+        <div class="h-72 w-full relative">
+          <canvas #outcomesChart></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Cases Handled and Table -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 lg:col-span-1">
+        <h3 class="text-sm font-bold text-foreground mb-6 uppercase tracking-wider">Cases Handled by Month</h3>
+        <div class="h-72 w-full relative">
+          <canvas #timeChart></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-sm font-bold text-foreground uppercase tracking-wider">Recent Case Performance</h3>
+          <button class="text-primary text-xs font-semibold hover:underline">View All Cases</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-muted-foreground uppercase border-b border-black/5">
+              <tr>
+                <th class="px-4 py-3 font-medium">Client</th>
+                <th class="px-4 py-3 font-medium">Case Type</th>
+                <th class="px-4 py-3 font-medium">Status</th>
+                <th class="px-4 py-3 font-medium">Date</th>
+                <th class="px-4 py-3 font-medium text-right">Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of recentPerformance" class="border-b border-black/5 last:border-0 hover:bg-black/[0.02] transition-colors">
+                <td class="px-4 py-4 font-semibold text-foreground">{{ item.client }}</td>
+                <td class="px-4 py-4 text-muted-foreground">{{ item.type }}</td>
+                <td class="px-4 py-4">
+                  <span class="px-2.5 py-1 rounded-full text-2xs font-semibold"
+                    [ngClass]="{
+                      'bg-success/10 text-success': item.status === 'Won',
+                      'bg-info/10 text-info': item.status === 'Settled',
+                      'bg-warning/10 text-warning': item.status === 'Pending'
+                    }"
+                  >
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td class="px-4 py-4 text-muted-foreground">{{ item.date | date:'mediumDate' }}</td>
+                <td class="px-4 py-4 font-mono font-medium text-right text-foreground">{{ item.revenue }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

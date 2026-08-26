@@ -1,0 +1,173 @@
+{
+  "status": "completed",
+  "last_analyzed": "2026-08-22T11:30:35.321173",
+  "parties": [
+    {
+      "name": "Aarav Mehta",
+      "role": "petitioner"
+    },
+    {
+      "role": "respondent",
+      "name": "State of Maharashtra"
+    },
+    {
+      "name": "Municipal Corporation of Greater Mumbai",
+      "role": "respondent"
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "issue_0_1c3c5dc9",
+      "confidence": 0.96,
+      "source_page": 1,
+      "description": "The petitioner contends that no personal hearing was afforded before the sealing, raising a question of procedural fairness under natural justice and the equality clause.",
+      "issue": "Whether the sealing of the premises without an effective hearing violates principles of natural justice and Article 14 of the Constitution",
+      "category": "constitutional",
+      "supporting_evidence": [
+        "The sealing action was taken without an effective opportunity of hearing.",
+        "Whether the petitioner was given adequate notice and opportunity of hearing before the sealing action."
+      ]
+    },
+    {
+      "description": "The respondents rely on statutory provisions to justify the sealing, while the petitioner challenges the legality of the action based on alleged misuse of the premises.",
+      "source_page": 1,
+      "confidence": 0.94,
+      "issue": "Whether the Municipal Corporation acted within its statutory powers under the Maharashtra Regional and Town Planning Act, 1966 to seal the premises",
+      "category": "civil",
+      "issue_id": "issue_1_a51fea9e",
+      "supporting_evidence": [
+        "The respondents state that the premises were used contrary to sanctioned use.",
+        "Whether the municipal authority acted within its statutory powers."
+      ]
+    },
+    {
+      "category": "civil",
+      "confidence": 0.93,
+      "issue": "Whether interim relief granting temporary access to the sealed premises should be awarded pending final determination",
+      "description": "The petitioner seeks a court\u2011ordered direction to access the premises, invoking the need to balance business disruption against the pending adjudication of the sealing.",
+      "supporting_evidence": [
+        "The petitioner seeks an interim direction permitting access to the premises subject to appropriate conditions.",
+        "Interim Relief Sought: The petitioner seeks an interim direction for temporary access to the premises."
+      ],
+      "issue_id": "issue_2_0f0e8366",
+      "source_page": 1
+    },
+    {
+      "source_page": 1,
+      "confidence": 0.92,
+      "issue": "Whether a procedural defect, such as lack of proper notice of the second inspection notice, can invalidate the sealing order",
+      "supporting_evidence": [
+        "The petitioner disputes receipt of the second notice.",
+        "Whether the alleged procedural defect, if established, affects the validity of the sealing action."
+      ],
+      "category": "administrative",
+      "issue_id": "issue_3_d9e8b1f5",
+      "description": "If the petitioner did not receive the second notice dated 8\u202fJuly\u202f2026, the validity of the sealing may be challenged on procedural grounds."
+    }
+  ],
+  "extracted_facts": [
+    "The premises were sealed on 15 July 2026.",
+    "The petitioner disputes receipt of the second notice dated 8 July 2026.",
+    "The respondents claim that two inspection notices were issued prior to sealing.",
+    "The petitioner alleges denial of an effective hearing before the sealing action.",
+    "The dispute concerns alleged use of the premises contrary to the sanctioned use."
+  ],
+  "priority": {
+    "flags": [],
+    "tier": "Standard FIFO queue"
+  },
+  "research_session_id": "session_e22a695b",
+  "executive_summary": "Aarav Mehta challenges the sealing of his commercial premises by the Municipal Corporation of Greater Mumbai, alleging denial of a hearing and violation of natural justice. The respondents argue the sealing was lawful, based on prior inspection notices and statutory powers. The High Court has listed the matter for a preliminary hearing and the petitioner seeks interim relief to access the premises.",
+  "important_dates": {
+    "Hearing Date": "2026-08-20",
+    "First Inspection Notice": "2026-06-28",
+    "Sealing Date": "2026-07-15",
+    "Filing Date": "2026-08-12",
+    "Business Commencement": "2022-01-10",
+    "Second Inspection Notice": "2026-07-08"
+  },
+  "statutes": [
+    {
+      "description": "Guarantees equality before law and equal protection of the laws.",
+      "act": "Constitution of India",
+      "section": "Article 14",
+      "relevance": "May be invoked to challenge the sealing if it is alleged to be arbitrary or discriminatory and without a fair hearing.",
+      "statute_id": "stat_0_e1dae8f4",
+      "confidence": 0.92
+    },
+    {
+      "description": "Protects the right to life and personal liberty, which the Supreme Court has interpreted to include the right to a fair procedure.",
+      "section": "Article 21",
+      "act": "Constitution of India",
+      "relevance": "Could support the argument that sealing without an effective hearing violates procedural due process.",
+      "confidence": 0.85,
+      "statute_id": "stat_1_917941a3"
+    },
+    {
+      "act": "Constitution of India",
+      "confidence": 0.78,
+      "section": "Article 226",
+      "relevance": "Provides the jurisdictional basis for the petitioner\u2019s application for interim relief and declaration of illegality.",
+      "statute_id": "stat_2_1e278f33",
+      "description": "Empowers High Courts to issue writs for the enforcement of fundamental rights and for any other purpose."
+    },
+    {
+      "description": "Authorises the planning authority to regulate the use of land and buildings to ensure conformity with the approved plan.",
+      "statute_id": "stat_3_c103f910",
+      "relevance": "The municipal corporation may rely on this provision to justify sealing if the premises are used contrary to the sanctioned use.",
+      "section": "Section 22",
+      "confidence": 0.88,
+      "act": "Maharashtra Regional and Town Planning Act, 1966"
+    },
+    {
+      "section": "Section 23",
+      "statute_id": "stat_4_c9381cb8",
+      "act": "Maharashtra Regional and Town Planning Act, 1966",
+      "confidence": 0.84,
+      "description": "Empowers the authority to issue inspection notices and requisition documents before taking enforcement action.",
+      "relevance": "Relevant to the dispute over whether proper notice was served prior to sealing."
+    },
+    {
+      "confidence": 0.86,
+      "statute_id": "stat_5_a3067b30",
+      "act": "Maharashtra Regional and Town Planning Act, 1966",
+      "description": "Provides for the sealing of premises that are in violation of the planning scheme after due notice.",
+      "relevance": "Directly applicable to the statutory power claimed by the municipal corporation to seal the premises.",
+      "section": "Section 24"
+    },
+    {
+      "statute_id": "stat_6_5d904677",
+      "relevance": "Another statutory basis for the sealing action; its compliance with notice requirements will be examined.",
+      "confidence": 0.87,
+      "description": "Confers on the municipal corporation the power to seal any building or premises used in contravention of municipal regulations.",
+      "section": "Section 84",
+      "act": "Maharashtra Municipal Corporations Act, 1949"
+    },
+    {
+      "section": "Section 85",
+      "description": "Mandates that a notice specifying the alleged violation and the intended sealing be served to the occupier before sealing.",
+      "act": "Maharashtra Municipal Corporations Act, 1949",
+      "confidence": 0.89,
+      "relevance": "Critical to assess whether the petitioner was afforded an opportunity of hearing as required by law.",
+      "statute_id": "stat_7_bccf19bf"
+    },
+    {
+      "act": "Code of Civil Procedure, 1908",
+      "relevance": "Supports the petitioner\u2019s request for temporary access to the sealed premises.",
+      "section": "Order XXXIX, Rule 1",
+      "statute_id": "stat_8_7344d46d",
+      "description": "Allows a court to grant temporary injunctions or interim relief to preserve the status quo pending final determination.",
+      "confidence": 0.81
+    },
+    {
+      "confidence": 0.77,
+      "act": "Specific Relief Act, 1963",
+      "section": "Section 38",
+      "relevance": "May be invoked to obtain an interim direction preventing the continued enforcement of the seal.",
+      "statute_id": "stat_9_db37d801",
+      "description": "Enables a court to grant a temporary injunction to restrain a party from continuing a wrongful act."
+    }
+  ],
+  "verified_citation_rate": 0.0,
+  "case_type": "Civil"
+}

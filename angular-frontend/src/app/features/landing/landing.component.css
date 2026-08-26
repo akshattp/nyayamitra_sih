@@ -1,0 +1,56 @@
+/* landing.component.css */
+
+.perspective-grid {
+  /* Kept for nested depth if needed, but no extreme 3D rotations */
+  perspective: 1500px;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  /* Clean, premium slide and scale */
+  transform: translateY(40px) scale(0.96);
+  filter: blur(4px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+.show-reveal {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+@keyframes float-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float-1 { animation: float-subtle 6s ease-in-out infinite; }
+.animate-float-2 { animation: float-subtle 7s ease-in-out infinite 1s; }
+.animate-float-3 { animation: float-subtle 8s ease-in-out infinite 2s; }
+
+/* Metallic Shine Utility */
+.text-metallic {
+  background: linear-gradient(
+    110deg,
+    #cbd5e1 0%,
+    #ffffff 25%,
+    #94a3b8 50%,
+    #ffffff 75%,
+    #cbd5e1 100%
+  );
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: metallicShine 7s linear infinite;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes metallicShine {
+  to {
+    background-position: 200% center;
+  }
+}

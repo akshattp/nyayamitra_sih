@@ -1,0 +1,59 @@
+<div class="min-h-screen bg-grid-pattern">
+  <!-- Topbar -->
+  <header class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between bg-white border-b border-black/5 backdrop-blur-md">
+    <div>
+      <h1 class="text-lg font-bold text-foreground">Dashboard</h1>
+      <p class="text-xs text-muted-foreground">{{ currentTime }}</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button
+        (click)="handleRefresh()"
+        class="btn-ghost text-sm py-2 px-3"
+        aria-label="Refresh dashboard"
+      >
+        <lucide-icon [img]="icons.RefreshCw" [size]="14" [class]="isRefreshing ? 'animate-spin' : ''"></lucide-icon>
+      </button>
+      <button class="btn-ghost text-sm py-2 px-3 relative" aria-label="Notifications">
+        <lucide-icon [img]="icons.Bell" [size]="14"></lucide-icon>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-warning"></span>
+      </button>
+      <a routerLink="/workspace/cases/new" class="btn-primary text-sm py-2 flex items-center gap-2">
+        <lucide-icon [img]="icons.Plus" [size]="14"></lucide-icon>
+        New Case
+      </a>
+    </div>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 max-w-screen-2xl mx-auto">
+    <!-- Greeting -->
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-foreground">
+        {{ greeting }}, <span class="gradient-text">{{ firstName() }}</span>
+      </h2>
+      <p class="text-sm text-muted-foreground mt-1">
+        You have 3 active cases and 2 citations pending verification.
+      </p>
+    </div>
+
+    <!-- KPI Cards -->
+    <app-dashboard-kpi-cards></app-dashboard-kpi-cards>
+
+    <!-- Main content grid -->
+    <div class="mt-6 grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+      <!-- Chart — spans 2 cols -->
+      <div class="xl:col-span-2 2xl:col-span-3">
+        <app-research-activity-chart></app-research-activity-chart>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="xl:col-span-1">
+        <app-activity-feed></app-activity-feed>
+      </div>
+    </div>
+
+    <!-- Recent cases table -->
+    <div class="mt-6">
+      <app-recent-cases-table></app-recent-cases-table>
+    </div>
+  </div>
+</div>

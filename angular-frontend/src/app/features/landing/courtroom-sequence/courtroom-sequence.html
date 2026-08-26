@@ -1,0 +1,68 @@
+<div #scrollContainer class="courtroom-scroll-container" [class.reduced-motion]="isReducedMotion">
+  <div class="sticky-viewport">
+    <!-- HTML5 Canvas for the 300-frame sequence -->
+    <canvas #canvasElement class="sequence-canvas" [class.bg-mode]="scrollProgress > 0.92" role="img" aria-label="Cinematic courtroom visual sequence"></canvas>
+
+    <!-- Scroll-synced Dynamic Wording Overlays -->
+    <div class="overlay-container">
+      
+      <!-- Intro Fly-through Diagram (0% - 12% scroll) -->
+      <div #introDiagram class="absolute inset-0 flex flex-col items-center justify-center z-50 pointer-events-none origin-center transform-gpu will-change-[transform,opacity]" style="backface-visibility: hidden;">
+        <img src="assets/images/flow_diagram.png" alt="Government AI Legal Flow" class="w-[85vw] max-w-5xl md:w-[60vw]" style="backface-visibility: hidden;">
+      </div>
+      
+      <!-- Milestone 1: Hallway Approach (12% - 24% scroll) -->
+      <div class="scroll-milestone" [class.active]="scrollProgress >= 0.12 && scrollProgress < 0.25">
+        <div class="milestone-pill">FROM LAWYERS TO MINISTRY</div>
+        <h2 class="milestone-title">Empowering Indian Legal Intelligence</h2>
+        <p class="milestone-subtitle mb-4">Unified AI infrastructure built for Advocates, Law Firms, and Ministry Registrars</p>
+        <p class="text-gray-200 max-w-3xl text-xl/relaxed font-medium tracking-wide drop-shadow-lg">
+          Bridge the gap between legal practice and governance with autonomous multi-agent AI engineered exclusively for the Indian judicial ecosystem.
+        </p>
+      </div>
+
+      <!-- Milestone 2: Doors Opening (25% - 50% scroll) -->
+      <div class="scroll-milestone" [class.active]="scrollProgress >= 0.25 && scrollProgress < 0.50">
+        <div class="milestone-pill">AUTONOMOUS RESEARCH PIPELINE</div>
+        <h2 class="milestone-title">Multi-Agent Case Synthesis</h2>
+        <p class="milestone-subtitle mb-4">Instant fact extraction, statutory tagging, and algorithmic issue framing</p>
+        <p class="text-gray-200 max-w-3xl text-xl/relaxed font-medium tracking-wide drop-shadow-lg">
+          Transform thousands of pages of raw case files into structured, actionable legal strategies in seconds without manual intervention.
+        </p>
+      </div>
+
+      <!-- Milestone 3: Courtroom Reveal (50% - 75% scroll) -->
+      <div class="scroll-milestone" [class.active]="scrollProgress >= 0.50 && scrollProgress < 0.75">
+        <div class="milestone-pill">ZERO-HALLUCINATION GAUGES</div>
+        <h2 class="milestone-title">NyayaGuard™ Citation Verification</h2>
+        <p class="milestone-subtitle mb-4">Mathematical cross-referencing against authenticated Supreme Court &amp; High Court gazettes</p>
+        <p class="text-gray-200 max-w-3xl text-xl/relaxed font-medium tracking-wide drop-shadow-lg">
+          Eliminate AI hallucination risks entirely with mathematically verified, ironclad case citations you can confidently present in court.
+        </p>
+      </div>
+
+      <!-- Milestone 4: Judge Bench (75% - 92% scroll) -->
+      <div class="scroll-milestone" [class.active]="scrollProgress >= 0.75 && scrollProgress < 0.92">
+        <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-[var(--secondary)] border border-[var(--border)] text-xs font-mono text-[var(--primary)] mb-6 shadow-sm">
+          <lucide-icon [img]="Gavel" [size]="16"></lucide-icon>
+          <span>INTELLIGENCE AT THE BENCH</span>
+        </div>
+        
+        <h1 class="font-sans text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] max-w-5xl mx-auto text-white drop-shadow-lg">
+          NyayaMitra AI Legal Platform
+        </h1>
+        
+        <p class="font-sans text-lg md:text-xl text-[var(--muted-foreground)] leading-relaxed max-w-3xl mx-auto mt-8 text-white drop-shadow-md">
+          Scroll down to explore core features or enter your dedicated portal
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Discreet Loading HUD State -->
+    <div class="hud-loading" [class.hud-fade]="!isLoadingInitial && loadedFramesCount >= 10">
+      <div class="hud-pulse"></div>
+      <span class="hud-text">Entering the courtroom…</span>
+    </div>
+  </div>
+</div>

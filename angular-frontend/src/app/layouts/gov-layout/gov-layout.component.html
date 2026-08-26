@@ -1,0 +1,12 @@
+<div class="page-layout bg-[var(--muted)] h-screen text-foreground overflow-hidden flex">
+  <app-gov-sidebar 
+    [collapsed]="sidebarCollapsed" 
+    (toggleCollapse)="sidebarCollapsed = !sidebarCollapsed">
+  </app-gov-sidebar>
+  <main
+    class="page-content transition-all duration-300 h-[calc(100vh-2rem)] my-4 mr-4 bg-white rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/5 overflow-y-auto relative flex flex-col"
+    [style.marginLeft]="sidebarCollapsed ? '80px' : '272px'"
+  >
+    <router-outlet></router-outlet>
+  </main>
+</div>

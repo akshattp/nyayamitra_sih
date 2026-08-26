@@ -1,0 +1,326 @@
+<div class="min-h-screen pb-20 bg-grid-pattern">
+  <!-- Top Urgent Alert Banner if there are breaches -->
+  <div *ngIf="topBreach"
+    class="bg-error/10 border-b border-error/25 px-6 py-2.5 flex items-center justify-between text-xs transition-all">
+    <div class="flex items-center gap-2.5 overflow-hidden">
+      <span class="flex h-2 w-2 relative shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>
+      </span>
+      <span class="font-bold text-error uppercase tracking-wider shrink-0">Statutory Priority Breach</span>
+      <span class="text-foreground/90 font-medium truncate">
+        {{ topBreach.case_number }}: {{ topBreach.deadline_type }} deadline exceeded by {{ topBreach.days_remaining < 0
+          ? -topBreach.days_remaining : topBreach.days_remaining }} days </span>
+    </div>
+    <a routerLink="/gov/audit/{{ topBreach.case_id }}"
+      class="font-bold text-error hover:underline flex items-center gap-1 shrink-0 ml-4">
+      Review Case Audit <lucide-icon [img]="icons.ChevronRight" [size]="14"></lucide-icon>
+    </a>
+  </div>
+
+  <!-- Main Top Header -->
+  <header
+    class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between bg-white border-b border-black/5 backdrop-blur-md">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-lg font-bold text-foreground">Judicial Command Dashboard</h1>
+        <span class="badge badge-info text-2xs font-mono">LIVE OVERSIGHT</span>
+      </div>
+      <p class="text-xs text-muted-foreground mt-0.5">
+        <span class="font-mono text-muted-foreground/80">{{ currentTime }}</span>
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+
+      <!-- COURT SELECTOR -->
+      <select [(ngModel)]="selectedCourt" (change)="onCourtChange($event)" [disabled]="loading"
+        class="bg-background border border-border text-xs px-2 py-1.5 rounded-md text-foreground outline-none focus:border-primary transition-colors disabled:opacity-50 min-w-[170px]">
+        <option *ngFor="let c of availableCourts" [value]="c.id">{{ c.name }}</option>
+      </select>
+
+      <button (click)="isRulesModalOpen = true" class="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5"
+        title="Inspect Statutory CPC Rules">
+        <lucide-icon [img]="icons.Scale" [size]="13" class="text-primary"></lucide-icon>
+        <span>Rules Inspector</span>
+      </button>
+
+      <button (click)="loadData()" [disabled]="loading" class="btn-ghost text-xs py-1.5 px-3"
+        title="Refresh Real-time Data">
+        <lucide-icon [img]="icons.RefreshCw" [size]="13" [class.animate-spin]="loading"></lucide-icon>
+        <span>Sync Stats</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-8 max-w-7xl mx-auto space-y-8">
+
+    <!-- Error Alert -->
+    <div *ngIf="error && !loading"
+      class="bg-white p-4 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 border-warning/30 text-sm text-warning flex items-center gap-2.5">
+      <lucide-icon [img]="icons.AlertTriangle" [size]="18" class="shrink-0"></lucide-icon>
+      <span>Could not connect to backend engine. Please ensure the server is running.</span>
+    </div>
+
+    <!-- 4 Executive KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1 -->
+      <div class="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden flex flex-col justify-between hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300">
+        <div class="flex items-start justify-between mb-3">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center bg-cyan-500/10 border border-cyan-500/20 text-cyan-500">
+            <lucide-icon [img]="icons.Building2" [size]="20"></lucide-icon>
+          </div>
+          <span class="badge badge-cyan text-2xs">{{ (court.length > 20) ? (court | slice:0:20) + '...' : court
+            }}</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1">Total Monitored
+            Cases</span>
+          <div class="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
+            {{ loading ? '—' : (totalPending || '10') }}
+          </div>
+          <p class="text-2xs text-muted-foreground mt-1.5 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span> Source: Indian Kanoon API
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden flex flex-col justify-between hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300">
+        <div class="flex items-start justify-between mb-3">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center bg-success/10 border border-success/20 text-success">
+            <lucide-icon [img]="icons.Target" [size]="20"></lucide-icon>
+          </div>
+          <span class="badge badge-success text-2xs">Live Metric</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1">Statutory Compliance
+            Rate</span>
+          <div class="text-2xl lg:text-3xl font-extrabold text-success tracking-tight">
+            {{ loading ? '—' : complianceRate + '%' }}
+          </div>
+          <p class="text-2xs text-muted-foreground mt-1.5 flex items-center gap-1">
+            <lucide-icon [img]="icons.TrendingUp" [size]="11" class="text-success"></lucide-icon>
+            From {{ sampleSize }} active case dockets
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden flex flex-col justify-between hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300">
+        <div class="flex items-start justify-between mb-3">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center bg-warning/10 border border-warning/20 text-warning">
+            <lucide-icon [img]="icons.Clock" [size]="20"></lucide-icon>
+          </div>
+          <span class="badge badge-warning text-2xs">&lt; 30 Days Left</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1">Approaching
+            Deadlines</span>
+          <div class="text-2xl lg:text-3xl font-extrabold text-warning tracking-tight">
+            {{ loading ? '—' : approachingBreach }}
+          </div>
+          <p class="text-2xs text-muted-foreground mt-1.5">Nearing statutory limits</p>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div
+        class="bg-white rounded-[1.5rem] p-6 shadow-md border border-error/30 ring-1 ring-error/10 relative overflow-hidden flex flex-col justify-between hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300">
+        <div class="flex items-start justify-between mb-3">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center bg-error/10 border border-error/20 text-error">
+            <lucide-icon [img]="icons.ShieldAlert" [size]="20"></lucide-icon>
+          </div>
+          <span class="badge badge-error text-2xs">Immediate Action</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-error uppercase tracking-wider block mb-1">Active Statutory
+            Breaches</span>
+          <div class="text-2xl lg:text-3xl font-extrabold text-error tracking-tight">
+            {{ loading ? '—' : inBreach }}
+          </div>
+          <p class="text-2xs text-error/80 mt-1.5">Exceeded CPC Order rules</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statutory Compliance Breakdown -->
+    <div class="bg-white p-6 lg:p-7 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <h2 class="text-base font-bold text-foreground">Statutory Compliance Breakdown</h2>
+            <span class="badge badge-neutral text-2xs font-mono">Order VIII & XV-A CPC</span>
+          </div>
+          <p class="text-xs text-muted-foreground">Automated statutory calculation · Refreshes every 24 hours</p>
+        </div>
+        <a routerLink="/gov/compliance"
+          class="btn-primary text-xs py-2 px-4 shrink-0 shadow-sm self-start sm:self-auto flex gap-1 items-center">
+          <span>Explore Priority Queue</span>
+          <lucide-icon [img]="icons.ChevronRight" [size]="14"></lucide-icon>
+        </a>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex justify-between items-center text-xs font-semibold">
+          <div class="flex items-center gap-2">
+            <span class="text-muted-foreground">Statutory Adherence Track:</span>
+            <span class="font-bold text-success font-mono">{{ complianceRate }}% Compliant</span>
+          </div>
+          <span class="font-mono text-xs text-muted-foreground">{{ sampleSize }} Total Active Dockets</span>
+        </div>
+
+        <div class="h-4 w-full bg-foreground/[0.06] rounded-full overflow-hidden flex p-0.5 border border-border">
+          <div *ngIf="!loading; else loadingBar" class="contents">
+            <div class="bg-success h-full rounded-l-full transition-all duration-700 hover:opacity-90"
+              [style.width]="complianceRate + '%'" [title]="'On Track: ' + onTrackCount"></div>
+            <div class="bg-warning h-full transition-all duration-700 hover:opacity-90"
+              [style.width]="approachingPercent + '%'" [title]="'Approaching: ' + approachingBreach"></div>
+            <div class="bg-error h-full rounded-r-full transition-all duration-700 hover:opacity-90"
+              [style.width]="breachedPercent + '%'" [title]="'Breached: ' + inBreach"></div>
+          </div>
+          <ng-template #loadingBar>
+            <div class="bg-foreground/5 h-full w-full animate-pulse rounded-full"></div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+        <div
+          class="p-4 rounded-xl bg-success/[0.04] border border-success/20 space-y-1 transition-all hover:bg-success/[0.07]">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+              <span class="text-xs font-bold text-foreground">On Track</span>
+            </div>
+            <span class="text-2xs font-mono font-bold text-success bg-success/10 px-2 py-0.5 rounded-full">{{
+              onTrackPercent }}%</span>
+          </div>
+          <div class="text-xl font-extrabold text-success font-mono pt-1">
+            {{ onTrackCount }} <span class="text-xs font-normal text-muted-foreground">Cases</span>
+          </div>
+          <p class="text-2xs text-muted-foreground leading-tight">All statutory filings within prescribed limits</p>
+        </div>
+
+        <div
+          class="p-4 rounded-xl bg-warning/[0.04] border border-warning/20 space-y-1 transition-all hover:bg-warning/[0.07]">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-warning"></span>
+              <span class="text-xs font-bold text-foreground">Approaching</span>
+            </div>
+            <span class="text-2xs font-mono font-bold text-warning bg-warning/10 px-2 py-0.5 rounded-full">{{
+              approachingPercent }}%</span>
+          </div>
+          <div class="text-xl font-extrabold text-warning font-mono pt-1">
+            {{ approachingBreach }} <span class="text-xs font-normal text-muted-foreground">Cases</span>
+          </div>
+          <p class="text-2xs text-muted-foreground leading-tight">&lt; 30 days remaining</p>
+        </div>
+
+        <div
+          class="p-4 rounded-xl bg-error/[0.04] border border-error/20 space-y-1 transition-all hover:bg-error/[0.07]">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+              <span class="text-xs font-bold text-foreground">Statutory Breaches</span>
+            </div>
+            <span class="text-2xs font-mono font-bold text-error bg-error/10 px-2 py-0.5 rounded-full">{{
+              breachedPercent }}%</span>
+          </div>
+          <div class="text-xl font-extrabold text-error font-mono pt-1">
+            {{ inBreach }} <span class="text-xs font-normal text-muted-foreground">Cases</span>
+          </div>
+          <p class="text-2xs text-muted-foreground leading-tight">Right to file defence forfeited</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Statutory Breaches Quick Table -->
+    <div class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 overflow-hidden">
+      <div class="p-5 border-b border-border bg-foreground/[0.02] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-foreground flex items-center gap-2">
+            <lucide-icon [img]="icons.ShieldAlert" [size]="16" class="text-error"></lucide-icon> Urgent Priority Dockets
+          </h3>
+        </div>
+        <a routerLink="/gov/compliance"
+          class="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+          View Complete Queue ({{ cases.length }}) <lucide-icon [img]="icons.ChevronRight" [size]="14"></lucide-icon>
+        </a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table w-full text-sm">
+          <thead>
+            <tr class="border-b border-border bg-foreground/[0.01]">
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">Case
+                Title & Citation</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Primary Violation</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Deadline</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Status</th>
+              <th class="py-3 px-4 text-right font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Audit</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr *ngIf="loading">
+              <td colspan="5" class="text-center py-10 text-muted-foreground text-xs">Loading live priority dockets...
+              </td>
+            </tr>
+            <tr *ngIf="!loading && cases.length === 0">
+              <td colspan="5" class="text-center py-10 text-muted-foreground text-xs">No active cases in sample.</td>
+            </tr>
+            <ng-container *ngIf="!loading && cases.length > 0">
+              <tr *ngFor="let c of cases.slice(0, 5)" class="hover:bg-foreground/[0.03] transition-colors">
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-foreground text-xs max-w-sm truncate">{{ c.case_title || c.case_number }}
+                  </div>
+                  <div class="text-2xs text-muted-foreground mt-0.5 font-mono">{{ c.court }} · ID #{{ c.case_id }}</div>
+                </td>
+                <td class="py-3.5 px-4 text-xs font-medium text-foreground">{{ c.deadline_type }}</td>
+                <td class="py-3.5 px-4 text-xs font-mono text-muted-foreground">{{ c.deadline_date }}</td>
+                <td class="py-3.5 px-4">
+                  <span *ngIf="c.status === 'BREACHED'"
+                    class="badge badge-error text-2xs flex items-center w-fit gap-1"><lucide-icon
+                      [img]="icons.AlertCircle" [size]="10"></lucide-icon> BREACHED ({{ c.days_remaining < 0 ?
+                      -c.days_remaining : c.days_remaining }}d)</span>
+                      <span *ngIf="c.status === 'APPROACHING'"
+                        class="badge badge-warning text-2xs flex items-center w-fit gap-1"><lucide-icon
+                          [img]="icons.Clock" [size]="10"></lucide-icon> APPROACHING ({{ c.days_remaining }}d)</span>
+                      <span *ngIf="c.status !== 'BREACHED' && c.status !== 'APPROACHING'"
+                        class="badge badge-success text-2xs flex items-center w-fit gap-1"><lucide-icon
+                          [img]="icons.FileCheck" [size]="10"></lucide-icon> ON TRACK</span>
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                  <a routerLink="/gov/audit/{{ c.case_id }}" class="btn-ghost text-xs py-1.5 px-3">Audit Trail</a>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="flex flex-col sm:flex-row items-center justify-between text-2xs text-muted-foreground pt-4 border-t border-border gap-2">
+      <span>NyayaMitra Government Oversight Engine · Compliance Engine v2.0</span>
+      <div class="flex items-center gap-4">
+        <span>Last Synced: {{ formatLastRefreshed(lastRefreshed) || 'Live Cache' }}</span>
+        <a href="https://indiankanoon.org" target="_blank"
+          class="text-primary hover:underline inline-flex items-center gap-1">
+          Indian Kanoon API <lucide-icon [img]="icons.ExternalLink" [size]="10"></lucide-icon>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

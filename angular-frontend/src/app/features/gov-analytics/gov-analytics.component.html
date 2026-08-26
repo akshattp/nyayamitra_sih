@@ -1,0 +1,356 @@
+<div class="min-h-screen bg-grid-pattern pb-20 relative overflow-hidden">
+  <!-- Ambient background glow elements -->
+  <div
+    class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none -z-10">
+  </div>
+  <div
+    class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-warning/5 rounded-full blur-[120px] pointer-events-none -z-10">
+  </div>
+
+  <header
+    class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between bg-white border-b border-black/5 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-end flex items-center justify-center text-white shadow-sm">
+        <lucide-icon [img]="icons.TrendingUp" [size]="16" class="text-white"></lucide-icon>
+      </div>
+      <h1 class="text-lg font-bold text-foreground">Jurisdiction Analytics</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <span
+        class="text-xs font-semibold px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        Live Synchronized
+      </span>
+    </div>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-8 max-w-[1400px] mx-auto space-y-6">
+
+    <!-- Summary strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden group">
+        <div
+          class="absolute -right-4 -top-4 w-16 h-16 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-colors">
+        </div>
+        <div class="flex items-center gap-2 mb-2 text-primary relative z-10">
+          <lucide-icon [img]="icons.MapPin" [size]="16"></lucide-icon>
+          <span class="text-[11px] font-bold tracking-widest uppercase">States / UTs Covered</span>
+        </div>
+        <p class="text-foreground text-3xl font-extrabold tracking-tight relative z-10 mt-1">36</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden group">
+        <div
+          class="absolute -right-4 -top-4 w-16 h-16 bg-warning/5 rounded-full blur-xl group-hover:bg-warning/10 transition-colors">
+        </div>
+        <div class="flex items-center gap-2 mb-2 text-warning relative z-10">
+          <lucide-icon [img]="icons.TrendingUp" [size]="16"></lucide-icon>
+          <span class="text-[11px] font-bold tracking-widest uppercase">National Avg. Compliance</span>
+        </div>
+        <p class="text-foreground text-3xl font-extrabold tracking-tight relative z-10 mt-1">{{ nationalAvg }}%</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden group">
+        <div
+          class="absolute -right-4 -top-4 w-16 h-16 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/15 transition-colors">
+        </div>
+        <div class="flex items-center gap-2 mb-2 text-foreground/70 relative z-10">
+          <lucide-icon [img]="icons.Activity" [size]="16"></lucide-icon>
+          <span class="text-[11px] font-bold tracking-widest uppercase">Total Pendency Monitor</span>
+        </div>
+        <p class="text-foreground text-3xl font-extrabold tracking-tight relative z-10 mt-1">{{ totalCases | number }}
+        </p>
+      </div>
+
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative overflow-hidden group">
+        <div
+          class="absolute -right-4 -top-4 w-16 h-16 bg-success/5 rounded-full blur-xl group-hover:bg-success/10 transition-colors">
+        </div>
+        <div class="flex items-center gap-2 mb-2 text-success relative z-10">
+          <lucide-icon [img]="icons.TrendingDown" [size]="16"></lucide-icon>
+          <span class="text-[11px] font-bold tracking-widest uppercase">Best Performing District</span>
+        </div>
+        <p class="text-foreground text-xl font-bold tracking-tight relative z-10 mt-2">Lakshadweep <span
+            class="text-success text-sm ml-1">(94%)</span></p>
+      </div>
+    </div>
+
+    <!-- Interactive Map of India -->
+    <section class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 relative">
+      <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- Map Container -->
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <h2 class="text-foreground font-semibold flex items-center" style="font-size: 14px;">
+                  <lucide-icon [img]="icons.MapPin" [size]="14" class="mr-1.5 text-primary"></lucide-icon>
+                  {{ isStateIsolated ? 'Regional Map — ' + isolatedStateName : 'Interactive Map of India — Pendency &
+                  Compliance' }}
+                </h2>
+                <button *ngIf="isStateIsolated" (click)="resetMap()"
+                  class="px-2.5 py-1 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary/90 transition-colors shadow-sm flex items-center gap-1.5">
+                  Back to India
+                </button>
+              </div>
+              <p class="text-muted-foreground" style="font-size: 12px; margin-top: 2px;">
+                {{ isStateIsolated ? 'Click on a regional center pin to view detailed court data.' : 'Click on any
+                active State/UT to drill down into Regional metrics.' }}
+              </p>
+            </div>
+            <div *ngIf="isMapLoaded === false" class="text-xs text-muted-foreground animate-pulse">Loading map...</div>
+          </div>
+
+          <div *ngIf="isMapLoaded" class="w-full relative group"
+            style="height: 500px; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,0.02); border: 1px solid var(--border);">
+
+            <!-- Manual Zoom Controls -->
+            <div
+              class="absolute top-4 right-4 z-20 flex flex-col bg-white rounded-md shadow-[0_4px_20px_rgb(0,0,0,0.1)] border border-black/10 overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <button (click)="zoomIn()"
+                class="p-2 bg-background/80 hover:bg-black/5 flex items-center justify-center transition-colors border-b border-border/50 text-foreground"
+                title="Zoom In">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <button (click)="zoomOut()"
+                class="p-2 bg-background/80 hover:bg-black/5 flex items-center justify-center transition-colors text-foreground"
+                title="Zoom Out">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Compliance Map Legend -->
+            <div
+              class="absolute bottom-4 left-4 z-20 bg-white/90 p-3 rounded-xl flex flex-col gap-1.5 shadow-[0_4px_20px_rgb(0,0,0,0.08)] border border-black/5 backdrop-blur-md pointer-events-none">
+              <span class="text-[10px] font-bold text-muted-foreground tracking-widest uppercase">Compliance
+                Health</span>
+              <div class="h-2 w-32 rounded-full bg-gradient-to-r from-[#f87171] via-[#f59e0b] to-[#4ade80]"></div>
+              <div class="flex justify-between text-[10px] font-bold text-foreground/70">
+                <span>Low (&lt; 55%)</span>
+                <span>High (&ge; 85%)</span>
+              </div>
+            </div>
+
+            <div echarts [options]="mapOptions" (chartClick)="onMapClick($event)" style="height: 100%; width: 100%;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Drill Down Panel -->
+        <div class="w-full lg:w-80 flex flex-col transition-all duration-300">
+          <div *ngIf="!drillDownState"
+            class="h-full flex flex-col items-center justify-center text-center p-8 rounded-lg border border-dashed border-border"
+            style="background: rgba(0,0,0,0.01);">
+            <lucide-icon [img]="icons.MapPin" [size]="32" class="text-muted-foreground opacity-50 mb-3"></lucide-icon>
+            <p class="text-muted-foreground text-sm font-medium">Select a State/UT on the map to view regional
+              drill-down data</p>
+          </div>
+
+          <div *ngIf="drillDownState && drillDownData" class="h-full rounded-lg border border-border flex flex-col"
+            style="background: var(--card);">
+            <!-- Header -->
+            <div class="p-4 border-b border-border flex items-center justify-between bg-primary/5 rounded-t-lg">
+              <div>
+                <span class="text-xs font-bold text-primary uppercase tracking-wider">State Drill-Down</span>
+                <h3 class="text-lg font-bold text-foreground leading-tight">{{ drillDownState }}</h3>
+              </div>
+              <button (click)="closeDrillDown()" class="p-1 hover:bg-black/5 rounded-full transition-colors"
+                title="Close Panel">
+                <lucide-icon [img]="icons.MapPin" [size]="16" class="text-muted-foreground"></lucide-icon>
+              </button>
+            </div>
+
+            <!-- State Summary -->
+            <div class="p-4 grid grid-cols-2 gap-4 border-b border-border/50">
+              <div>
+                <p class="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Total Pendency</p>
+                <p class="text-lg font-bold text-foreground">{{ drillDownData.caseCount | number }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Compliance</p>
+                <p class="text-lg font-bold"
+                  [ngClass]="(drillDownData.complianceRate * 100) >= nationalAvg ? 'text-success' : 'text-error'">
+                  {{ (drillDownData.complianceRate * 100) | number:'1.0-0' }}%
+                </p>
+              </div>
+            </div>
+
+            <!-- Regional Drill Down (Mocked for SIH Prototype) -->
+            <div class="flex-1 p-4 overflow-y-auto">
+              <h4 class="text-xs font-semibold text-foreground mb-3 flex items-center gap-1.5">
+                <lucide-icon [img]="icons.Activity" [size]="12" class="text-muted-foreground"></lucide-icon>
+                Regional Zones
+              </h4>
+              <div class="space-y-3">
+                <div
+                  class="p-3 rounded bg-black/5 border border-black/5 flex items-center justify-between cursor-pointer hover:border-primary/30 transition-colors">
+                  <div>
+                    <p class="text-sm font-semibold text-foreground">{{ drillDownState }} North Zone</p>
+                    <p class="text-[11px] text-muted-foreground">{{ (drillDownData.caseCount * 0.4) | number:'1.0-0' }}
+                      pending cases</p>
+                  </div>
+                  <div class="w-2 h-2 rounded-full bg-error"></div>
+                </div>
+                <div
+                  class="p-3 rounded bg-black/5 border border-black/5 flex items-center justify-between cursor-pointer hover:border-primary/30 transition-colors">
+                  <div>
+                    <p class="text-sm font-semibold text-foreground">{{ drillDownState }} South Zone</p>
+                    <p class="text-[11px] text-muted-foreground">{{ (drillDownData.caseCount * 0.3) | number:'1.0-0' }}
+                      pending cases</p>
+                  </div>
+                  <div class="w-2 h-2 rounded-full bg-warning"></div>
+                </div>
+                <div
+                  class="p-3 rounded bg-black/5 border border-black/5 flex items-center justify-between cursor-pointer hover:border-primary/30 transition-colors">
+                  <div>
+                    <p class="text-sm font-semibold text-foreground">{{ drillDownState }} East Zone</p>
+                    <p class="text-[11px] text-muted-foreground">{{ (drillDownData.caseCount * 0.2) | number:'1.0-0' }}
+                      pending cases</p>
+                  </div>
+                  <div class="w-2 h-2 rounded-full bg-success"></div>
+                </div>
+                <div
+                  class="p-3 rounded bg-black/5 border border-black/5 flex items-center justify-between cursor-pointer hover:border-primary/30 transition-colors">
+                  <div>
+                    <p class="text-sm font-semibold text-foreground">{{ drillDownState }} West Zone</p>
+                    <p class="text-[11px] text-muted-foreground">{{ (drillDownData.caseCount * 0.1) | number:'1.0-0' }}
+                      pending cases</p>
+                  </div>
+                  <div class="w-2 h-2 rounded-full bg-success"></div>
+                </div>
+              </div>
+              <p class="text-[10px] text-muted-foreground mt-4 italic text-center">
+                Clicking a zone navigates to district-level view.
+              </p>
+
+              <button routerLink="/gov/audit/case-wp4821"
+                class="w-full mt-4 py-2.5 rounded-lg font-medium text-sm transition-colors border border-primary/30 text-primary hover:bg-primary hover:text-white flex items-center justify-center gap-2 shadow-sm bg-primary/5">
+                <lucide-icon [img]="icons.FileText" [size]="16" class="w-4 h-4"></lucide-icon>
+                View Case Audit Trail (Demo)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Cross-Jurisdiction Benchmarking -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <section class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 flex flex-col h-full">
+        <div class="flex flex-col mb-6">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-1">
+              <lucide-icon [img]="icons.BarChart2" [size]="16"></lucide-icon>
+            </div>
+          </div>
+          <h2 class="text-foreground font-bold tracking-tight text-lg mt-1">Cross-Jurisdiction Benchmarking</h2>
+          <p class="text-xs text-muted-foreground mt-1">Compliance Rate % (All States & Territories, sorted)</p>
+        </div>
+
+        <div style="height: 280px;" class="mt-auto">
+          <canvas #benchmarkChart></canvas>
+        </div>
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-4 mt-6 justify-center">
+          <div class="flex items-center gap-1.5 bg-black/5 px-3 py-1.5 rounded-full border border-black/5">
+            <div class="w-2.5 h-2.5 rounded-full" style="background: #4ade80"></div>
+            <span class="text-muted-foreground font-semibold" style="font-size: 10px; text-transform: uppercase;">≥85%
+              On Track</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-black/5 px-3 py-1.5 rounded-full border border-black/5">
+            <div class="w-2.5 h-2.5 rounded-full" style="background: #06b6d4"></div>
+            <span class="text-muted-foreground font-semibold" style="font-size: 10px; text-transform: uppercase;">75–84%
+              Stable</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-black/5 px-3 py-1.5 rounded-full border border-black/5">
+            <div class="w-2.5 h-2.5 rounded-full" style="background: #f59e0b"></div>
+            <span class="text-muted-foreground font-semibold" style="font-size: 10px; text-transform: uppercase;">65–74%
+              At Risk</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-black/5 px-3 py-1.5 rounded-full border border-black/5">
+            <div class="w-2.5 h-2.5 rounded-full" style="background: #ef4444"></div>
+            <span class="text-muted-foreground font-semibold"
+              style="font-size: 10px; text-transform: uppercase;">Critical Delay</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Historical Pendency Trend -->
+      <section class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 flex flex-col h-full">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-1">
+                <lucide-icon [img]="icons.Activity" [size]="16"></lucide-icon>
+              </div>
+            </div>
+            <h2 class="text-foreground font-bold tracking-tight text-lg mt-1">National Growth Trend</h2>
+            <p class="text-xs text-muted-foreground mt-1">Monthly progression analytics (2026)</p>
+          </div>
+          <div class="flex gap-1.5 bg-input p-1 rounded-lg border border-border">
+            <button (click)="setTrendMetric('complianceRate')"
+              class="rounded-md px-3 py-1.5 transition-all outline-none"
+              [style.background]="trendMetric === 'complianceRate' ? 'var(--card)' : 'transparent'"
+              [style.box-shadow]="trendMetric === 'complianceRate' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'"
+              [style.color]="trendMetric === 'complianceRate' ? 'var(--foreground)' : 'var(--muted-foreground)'"
+              style="font-size: 11px; font-weight: 700; text-transform: uppercase;">
+              Efficiency
+            </button>
+            <button (click)="setTrendMetric('pendencyCount')" class="rounded-md px-3 py-1.5 transition-all outline-none"
+              [style.background]="trendMetric === 'pendencyCount' ? 'var(--card)' : 'transparent'"
+              [style.box-shadow]="trendMetric === 'pendencyCount' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'"
+              [style.color]="trendMetric === 'pendencyCount' ? 'var(--foreground)' : 'var(--muted-foreground)'"
+              style="font-size: 11px; font-weight: 700; text-transform: uppercase;">
+              Volume
+            </button>
+          </div>
+        </div>
+        <div style="height: 280px;" class="mt-auto">
+          <canvas #trendChart></canvas>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Case-Type Classification -->
+    <section class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+      <div class="flex flex-col mb-6">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-1">
+            <lucide-icon [img]="icons.PieChartIcon" [size]="16"></lucide-icon>
+          </div>
+        </div>
+        <h2 class="text-foreground font-bold tracking-tight text-lg mt-1">Categorical Breakdown</h2>
+        <p class="text-xs text-muted-foreground mt-1">National case types by proportion</p>
+      </div>
+      <div class="flex flex-col md:flex-row items-center gap-12 justify-center">
+        <div style="width: 240px; height: 240px;" class="relative shadow-sm rounded-full">
+          <canvas #pieChart></canvas>
+        </div>
+        <div class="flex-1 space-y-3 w-full max-w-sm">
+          <div *ngFor="let item of caseTypeData"
+            class="flex items-center gap-4 bg-black/5 p-2.5 rounded-lg border border-black/5 hover:bg-black/10 transition-colors cursor-default">
+            <div class="w-3 h-3 rounded-full shadow-sm" [style.background]="item.color"></div>
+            <span class="text-foreground font-medium flex-1 text-sm">{{ item.name }}</span>
+            <div class="rounded-full px-3 py-1 shadow-sm" [style.color]="item.color"
+              [style.background]="item.color + '15'" style="font-size: 13px; font-weight: 700;">
+              {{ item.value }}%
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

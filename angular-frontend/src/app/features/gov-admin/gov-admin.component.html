@@ -1,0 +1,204 @@
+<div class="min-h-screen pb-20 bg-grid-pattern">
+  <header class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex flex-col justify-center bg-white border-b border-black/5 backdrop-blur-md">
+    <h1 class="text-lg font-bold text-foreground">Administration</h1>
+    <p class="text-xs text-muted-foreground">Caseload reporting, court hierarchy, and NJDG sync status — read-only</p>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-2xl mx-auto space-y-6">
+    <!-- Read-only notice -->
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl mb-6" style="background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.2);">
+      <lucide-icon [img]="icons['Info']" [size]="15" class="text-warning flex-shrink-0"></lucide-icon>
+      <p style="font-size: 13px; color: var(--warning); font-weight: 500; margin: 0;">
+        <strong>Reporting Only — Not an Assignment Tool.</strong> This page displays aggregate caseload data for oversight purposes. No case assignment or reassignment actions are available.
+      </p>
+    </div>
+
+    <div class="grid gap-6" style="grid-template-columns: 1fr 340px;">
+      <!-- Left column -->
+      <div class="flex flex-col gap-6">
+
+        <!-- Caseload & Roster Table -->
+        <div class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 overflow-hidden">
+          <div class="flex items-center justify-between flex-wrap gap-3 px-5 py-4 border-b border-border">
+            <div>
+              <h2 style="font-size: 15px; font-weight: 700; color: var(--foreground); margin-bottom: 2px;">Caseload & Roster Reporting</h2>
+              <p style="font-size: 12px; color: var(--muted-foreground); margin: 0;">
+                {{ filteredRoster.length }} judges across {{ jurisdictionFilter === 'All' ? 'all jurisdictions' : jurisdictionFilter }}
+              </p>
+            </div>
+            <select
+              [(ngModel)]="jurisdictionFilter"
+              class="input-field"
+              style="padding: 6px 10px; background: var(--input); width: auto; font-size: 12px; cursor: pointer;"
+            >
+              <option *ngFor="let j of jurisdictions" [value]="j">{{ j }}</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full gov-dense">
+              <thead>
+                <tr class="bg-black/5">
+                  <th class="text-left text-muted-foreground font-semibold uppercase tracking-wider py-3 px-4" style="font-size: 11px;">Judge / Bench</th>
+                  <th class="text-left text-muted-foreground font-semibold uppercase tracking-wider py-3 px-4" style="font-size: 11px;">Court</th>
+                  <th class="text-right text-muted-foreground font-semibold uppercase tracking-wider py-3 px-4" style="font-size: 11px;">Active Caseload</th>
+                  <th class="text-right text-muted-foreground font-semibold uppercase tracking-wider py-3 px-4" style="font-size: 11px;">Nearing Deadline</th>
+                  <th class="text-right text-muted-foreground font-semibold uppercase tracking-wider py-3 px-4" style="font-size: 11px;">Avg. Disposal (days)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of filteredRoster" class="border-b border-border hover:bg-black/5 transition-colors">
+                  <td class="px-4 py-3">
+                    <span style="font-size: 13px; font-weight: 500; color: var(--foreground);">{{ row.judgeBench }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span style="font-size: 12px; color: var(--muted-foreground);">{{ row.court }}</span>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <span class="mono" style="font-size: 13px; font-weight: 600; color: var(--foreground);">{{ row.activeCaseload | number }}</span>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <span class="mono"
+                          [ngStyle]="{
+                            'color': row.casesNearingDeadline > 30 ? 'var(--error)' : (row.casesNearingDeadline > 15 ? 'var(--warning)' : 'var(--success)')
+                          }"
+                          style="font-size: 12px; font-weight: 600;">
+                      {{ row.casesNearingDeadline }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <span class="mono" style="font-size: 13px; color: var(--muted-foreground);">{{ row.avgDisposalDays }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Court Hierarchy -->
+        <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+          <div class="flex items-center gap-2.5 mb-5">
+            <lucide-icon [img]="icons['Landmark']" [size]="16" class="text-primary"></lucide-icon>
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0;">Court Hierarchy & Routing Reference</h2>
+          </div>
+          <p style="font-size: 12px; color: var(--muted-foreground); margin-bottom: 20px;">
+            Static reference — appellate routing structure under the Indian judicial system.
+          </p>
+          
+          <ng-template #nodeTemplate let-node="node">
+            <div>
+              <div class="flex items-center gap-2.5 py-2"
+                   [style.padding-left.px]="node.level * 28"
+                   [style.border-left]="node.level > 0 ? '1px dashed var(--border)' : 'none'"
+                   [style.margin-left.px]="node.level > 0 ? (node.level * 28) - 14 : 0">
+                <div *ngIf="node.level > 0" style="width: 14px; height: 1px; background: var(--border); flex-shrink: 0;"></div>
+                <div style="width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;"
+                     [style.background]="getLevelColor(node.level)"
+                     [style.boxShadow]="'0 0 6px ' + getLevelColor(node.level) + '60'">
+                </div>
+                <span [style.font-size.px]="node.level === 0 ? 14 : 13"
+                      [style.font-weight]="node.level === 0 ? 700 : (node.level === 1 ? 600 : 500)"
+                      [style.color]="node.level <= 1 ? 'var(--foreground)' : 'var(--muted-foreground)'">
+                  {{ node.label }}
+                </span>
+              </div>
+              <ng-container *ngFor="let child of node.children">
+                <ng-container *ngTemplateOutlet="nodeTemplate; context:{node: child}"></ng-container>
+              </ng-container>
+            </div>
+          </ng-template>
+
+          <ng-container *ngFor="let node of courtHierarchyList">
+            <ng-container *ngTemplateOutlet="nodeTemplate; context:{node: node}"></ng-container>
+          </ng-container>
+
+          <div class="mt-5 p-3 rounded-lg" style="background: rgba(122,28,28,0.05); border: 1px solid rgba(122,28,28,0.12);">
+            <p style="font-size: 11px; color: var(--muted-foreground); margin: 0; line-height: 1.6;">
+              This is a static reference diagram. Actual routing decisions are made by the respective court registries per the Code of Civil Procedure and applicable High Court Rules.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column — NJDG Sync -->
+      <div class="flex flex-col gap-5">
+        <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+          <div class="flex items-center gap-2.5 mb-4">
+            <lucide-icon [img]="icons['RefreshCw']" [size]="15" class="text-primary"></lucide-icon>
+            <h2 style="font-size: 14px; font-weight: 700; color: var(--foreground); margin: 0;">eCourts / NJDG Sync Status</h2>
+          </div>
+
+          <!-- Status indicator -->
+          <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl mb-4"
+               [ngStyle]="{
+                 'background': syncStatus === 'ok' ? 'rgba(74,222,128,0.06)' : (syncStatus === 'stale' ? 'rgba(251,191,36,0.06)' : 'rgba(122,28,28,0.06)'),
+                 'border': syncStatus === 'ok' ? '1px solid rgba(74,222,128,0.2)' : (syncStatus === 'stale' ? '1px solid rgba(251,191,36,0.2)' : '1px solid rgba(122,28,28,0.2)')
+               }">
+            <lucide-icon *ngIf="syncStatus === 'ok'" [img]="icons['CheckCircle2']" [size]="16" class="text-success flex-shrink-0"></lucide-icon>
+            <lucide-icon *ngIf="syncStatus === 'stale'" [img]="icons['AlertCircle']" [size]="16" class="text-warning flex-shrink-0"></lucide-icon>
+            <lucide-icon *ngIf="syncStatus === 'syncing'" [img]="icons['Clock']" [size]="16" class="text-primary flex-shrink-0 animate-spin"></lucide-icon>
+            
+            <div>
+              <p style="font-size: 13px; font-weight: 600; color: var(--foreground); margin: 0;">
+                {{ syncStatus === 'ok' ? 'Synced' : (syncStatus === 'stale' ? 'Sync Stale' : 'Syncing…') }}
+              </p>
+              <p style="font-size: 11px; color: var(--muted-foreground); margin: 0;">
+                {{ syncStatus === 'syncing' ? 'Fetching from NJDG…' : 'Last synced: ' + lastSync }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5 mb-5">
+            <div class="flex justify-between items-center">
+              <span style="font-size: 12px; color: var(--muted-foreground);">Data Source</span>
+              <span style="font-size: 12px; font-weight: 600; color: var(--foreground);">NJDG v3 API</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span style="font-size: 12px; color: var(--muted-foreground);">Sync Interval</span>
+              <span style="font-size: 12px; font-weight: 600; color: var(--foreground);">Every 6 hours</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span style="font-size: 12px; color: var(--muted-foreground);">Courts Covered</span>
+              <span style="font-size: 12px; font-weight: 600; color: var(--foreground);">25 High Courts + District</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span style="font-size: 12px; color: var(--muted-foreground);">Records Synced</span>
+              <span style="font-size: 12px; font-weight: 600; color: var(--foreground);">4,218 active cases</span>
+            </div>
+          </div>
+
+          <button
+            (click)="handleSync()"
+            [disabled]="syncing"
+            class="w-full flex items-center justify-center gap-2 py-2 px-3.5 rounded-lg transition-colors font-semibold text-sm"
+            [ngClass]="syncing ? 'bg-primary/15 border border-primary/25 text-primary cursor-not-allowed' : 'bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20'"
+          >
+            <lucide-icon [img]="icons['RefreshCw']" [size]="13" [class.animate-spin]="syncing"></lucide-icon>
+            {{ syncing ? 'Syncing…' : 'Sync Now' }}
+          </button>
+        </div>
+
+        <!-- Summary stats -->
+        <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+          <h3 style="font-size: 13px; font-weight: 700; color: var(--foreground); margin-bottom: 14px;">National Summary</h3>
+          <div class="flex justify-between items-center py-2 border-b border-border">
+            <span style="font-size: 12px; color: var(--muted-foreground);">Total Judges (Pilot)</span>
+            <span class="mono" style="font-size: 14px; font-weight: 700; color: var(--primary);">{{ totalJudges }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2 border-b border-border">
+            <span style="font-size: 12px; color: var(--muted-foreground);">Total Active Cases</span>
+            <span class="mono" style="font-size: 14px; font-weight: 700; color: var(--foreground);">{{ totalActiveCases | number }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2 border-b border-border">
+            <span style="font-size: 12px; color: var(--muted-foreground);">Cases Nearing Deadline</span>
+            <span class="mono" style="font-size: 14px; font-weight: 700; color: var(--warning);">{{ totalNearingDeadline }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2">
+            <span style="font-size: 12px; color: var(--muted-foreground);">Avg. Disposal (days)</span>
+            <span class="mono" style="font-size: 14px; font-weight: 700; color: var(--muted-foreground);">{{ avgDisposalDays }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

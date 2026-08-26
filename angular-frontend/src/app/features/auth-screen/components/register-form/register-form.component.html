@@ -1,0 +1,227 @@
+<form [formGroup]="registerForm" class="animate-fade-in" (ngSubmit)="onSubmit()" novalidate>
+  <div class="mb-5">
+    <h2 class="text-xl font-bold text-foreground">Create your account</h2>
+    <p class="text-sm text-muted-foreground mt-1">Start your legal research journey</p>
+  </div>
+
+  <!-- Google Sign-Up -->
+  <button
+    type="button"
+    (click)="onGoogleSignUp()"
+    [disabled]="isLoading"
+    class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl text-sm font-medium transition-all disabled:opacity-50 mb-3"
+    style="background: var(--muted); border: 1px solid var(--border); color: var(--foreground)"
+  >
+    <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4" />
+      <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853" />
+      <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05" />
+      <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335" />
+    </svg>
+    Continue with Google
+  </button>
+
+  <!-- Divider -->
+  <div class="flex items-center gap-3 mb-3">
+    <div class="flex-1 h-px" style="background: var(--muted)"></div>
+    <span class="text-xs text-muted-foreground">or sign up with email</span>
+    <div class="flex-1 h-px" style="background: var(--muted)"></div>
+  </div>
+
+  <!-- Name Fields -->
+  <div class="grid grid-cols-2 gap-3 mb-3.5">
+    <!-- First Name -->
+    <div>
+      <label for="reg-firstname" class="block text-sm font-medium text-foreground mb-1.5">
+        First Name
+      </label>
+      <div class="relative">
+        <lucide-icon [img]="User" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+        <input
+          id="reg-firstname"
+          type="text"
+          autocomplete="given-name"
+          placeholder="Priya"
+          class="input-field !pl-10"
+          [ngClass]="{'border-error/50 focus:border-error': isInvalid('firstName')}"
+          formControlName="firstName"
+        />
+      </div>
+      <p *ngIf="isInvalid('firstName')" class="text-xs text-error mt-1 flex items-center gap-1">
+        <lucide-icon [img]="AlertCircle" [size]="11"></lucide-icon>
+        <span>{{ getErrorMessage('firstName') }}</span>
+      </p>
+    </div>
+    
+    <!-- Last Name -->
+    <div>
+      <label for="reg-lastname" class="block text-sm font-medium text-foreground mb-1.5">
+        Last Name
+      </label>
+      <div class="relative">
+        <lucide-icon [img]="User" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+        <input
+          id="reg-lastname"
+          type="text"
+          autocomplete="family-name"
+          placeholder="Sharma"
+          class="input-field !pl-10"
+          [ngClass]="{'border-error/50 focus:border-error': isInvalid('lastName')}"
+          formControlName="lastName"
+        />
+      </div>
+      <p *ngIf="isInvalid('lastName')" class="text-xs text-error mt-1 flex items-center gap-1">
+        <lucide-icon [img]="AlertCircle" [size]="11"></lucide-icon>
+        <span>{{ getErrorMessage('lastName') }}</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Email -->
+  <div class="mb-3.5">
+    <label for="reg-email" class="block text-sm font-medium text-foreground mb-1.5">
+      Email Address
+    </label>
+    <div class="relative">
+      <lucide-icon [img]="Mail" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+      <input
+        id="reg-email"
+        type="email"
+        autocomplete="email"
+        placeholder="advocate@legalfirm.in"
+        class="input-field !pl-10"
+        [ngClass]="{'border-error/50 focus:border-error': isInvalid('email')}"
+        formControlName="email"
+      />
+    </div>
+    <p *ngIf="isInvalid('email')" class="text-xs text-error mt-1 flex items-center gap-1">
+      <lucide-icon [img]="AlertCircle" [size]="11"></lucide-icon>
+      <span>{{ getErrorMessage('email') }}</span>
+    </p>
+  </div>
+
+  <!-- Password -->
+  <div class="mb-3.5">
+    <label for="reg-password" class="block text-sm font-medium text-foreground mb-1.5">
+      Password
+    </label>
+    <div class="relative">
+      <lucide-icon [img]="Lock" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+      <input
+        id="reg-password"
+        [type]="showPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        placeholder="Minimum 8 characters"
+        class="input-field !pl-10 !pr-10"
+        [ngClass]="{'border-error/50': isInvalid('password')}"
+        formControlName="password"
+      />
+      <button
+        type="button"
+        (click)="showPassword = !showPassword"
+        class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+      >
+        <lucide-icon *ngIf="showPassword" [img]="EyeOff" [size]="15"></lucide-icon>
+        <lucide-icon *ngIf="!showPassword" [img]="Eye" [size]="15"></lucide-icon>
+      </button>
+    </div>
+    <div *ngIf="registerForm.get('password')?.value" class="mt-2">
+      <div class="flex gap-1 mb-1">
+        <div *ngFor="let i of [1,2,3,4]" class="h-1 flex-1 rounded-full transition-all duration-300"
+          [ngClass]="i <= passwordStrength.score ? passwordStrength.color : 'bg-white/10'">
+        </div>
+      </div>
+      <p class="text-xs text-muted-foreground">
+        Password strength: 
+        <span class="font-medium" [ngClass]="passwordStrength.textColor">{{ passwordStrength.label }}</span>
+      </p>
+    </div>
+    <p *ngIf="isInvalid('password')" class="text-xs text-error mt-1 flex items-center gap-1">
+      <lucide-icon [img]="AlertCircle" [size]="11"></lucide-icon>
+      <span>{{ getErrorMessage('password') }}</span>
+    </p>
+  </div>
+
+  <!-- Confirm password -->
+  <div class="mb-4">
+    <label for="reg-confirm" class="block text-sm font-medium text-foreground mb-1.5">
+      Confirm Password
+    </label>
+    <div class="relative">
+      <lucide-icon [img]="Lock" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></lucide-icon>
+      <input
+        id="reg-confirm"
+        [type]="showConfirm ? 'text' : 'password'"
+        autocomplete="new-password"
+        placeholder="Re-enter password"
+        class="input-field !pl-10 !pr-10"
+        [ngClass]="{'border-error/50': isInvalid('confirmPassword')}"
+        formControlName="confirmPassword"
+      />
+      <button
+        type="button"
+        (click)="showConfirm = !showConfirm"
+        class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        [attr.aria-label]="showConfirm ? 'Hide confirm password' : 'Show confirm password'"
+      >
+        <lucide-icon *ngIf="showConfirm" [img]="EyeOff" [size]="15"></lucide-icon>
+        <lucide-icon *ngIf="!showConfirm" [img]="Eye" [size]="15"></lucide-icon>
+      </button>
+    </div>
+    <p *ngIf="isInvalid('confirmPassword')" class="text-xs text-error mt-1 flex items-center gap-1">
+      <lucide-icon [img]="AlertCircle" [size]="11"></lucide-icon>
+      <span>{{ getErrorMessage('confirmPassword') }}</span>
+    </p>
+  </div>
+
+  <!-- Terms -->
+  <div class="mb-5">
+    <div class="flex items-start gap-2">
+      <input
+        id="agree-terms"
+        type="checkbox"
+        class="w-4 h-4 rounded mt-0.5 shrink-0"
+        style="accent-color: var(--primary)"
+        formControlName="agreeTerms"
+      />
+      <label for="agree-terms" class="text-xs text-muted-foreground leading-relaxed">
+        I agree to NyayaMitra's 
+        <a href="#" class="text-primary hover:text-accent transition-colors">Terms of Service</a>
+        and 
+        <a href="#" class="text-primary hover:text-accent transition-colors">Privacy Policy</a>.
+        I understand that case documents are stored locally and not uploaded to any server.
+      </label>
+    </div>
+    <p *ngIf="isInvalid('agreeTerms')" class="text-xs text-error mt-1 flex items-center gap-1">
+      <lucide-icon [img]="AlertCircle" [size]="11"></lucide-icon>
+      <span>{{ getErrorMessage('agreeTerms') }}</span>
+    </p>
+  </div>
+
+  <!-- Submit -->
+  <button
+    type="submit"
+    [disabled]="isLoading"
+    class="w-full flex items-center justify-center py-3 rounded-full btn-metallic bg-[var(--primary)] text-white font-medium hover:opacity-90 transition-opacity"
+  >
+    <ng-container *ngIf="isLoading; else notLoading">
+      <lucide-icon [img]="Loader2" [size]="16" class="animate-spin mr-2"></lucide-icon>
+      <span>Creating account...</span>
+    </ng-container>
+    <ng-template #notLoading>
+      <span>Create NyayaMitra Account</span>
+    </ng-template>
+  </button>
+
+  <p class="text-center text-sm text-muted-foreground mt-4">
+    Already have an account? 
+    <button
+      type="button"
+      (click)="onSwitchToLogin()"
+      class="text-[var(--primary)] hover:opacity-80 font-medium transition-opacity"
+    >
+      Sign in
+    </button>
+  </p>
+</form>

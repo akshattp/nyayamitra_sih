@@ -1,0 +1,18 @@
+<div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 h-full min-h-[300px] flex flex-col">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h3 class="text-sm font-semibold text-foreground">Research Activity</h3>
+      <p class="text-xs text-muted-foreground mt-0.5">14-day overview — sessions, citations, verifications</p>
+    </div>
+    <div class="flex gap-4">
+      <div *ngFor="let l of legends" class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full" [style.background]="l.color"></div>
+        <span class="text-xs text-muted-foreground">{{ l.label }}</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="flex-1 w-full relative mt-2" style="min-height: 220px;">
+    <canvas #chartCanvas></canvas>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+<div class="px-6 py-3 bg-muted/30 border-b border-border">
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div *ngIf="isPolling && currentStage !== 'completed' && currentStage !== 'failed'" class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
+      <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+        Pipeline
+      </span>
+    </div>
+
+    <!-- Steps -->
+    <div class="flex items-center gap-1 flex-1 overflow-x-auto scrollbar-thin">
+      <ng-container *ngFor="let step of pipelineSteps; let i = index">
+        <div
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg shrink-0 text-xs font-medium transition-all"
+          [ngClass]="{
+            'pipeline-step-active pipeline-pulse text-primary': getStepStatus(step.key) === 'active',
+            'pipeline-step-done text-success': getStepStatus(step.key) === 'done',
+            'pipeline-step-pending text-muted-foreground': getStepStatus(step.key) === 'pending'
+          }"
+          style="border: 1px solid transparent"
+        >
+          <lucide-icon *ngIf="getStepStatus(step.key) === 'done'" [img]="icons.CheckCircle2" [size]="11"></lucide-icon>
+          <lucide-icon *ngIf="getStepStatus(step.key) === 'active'" [img]="icons.Loader2" [size]="11" class="animate-spin"></lucide-icon>
+          <lucide-icon *ngIf="getStepStatus(step.key) === 'pending'" [img]="icons.Circle" [size]="11"></lucide-icon>
+          <span class="hidden sm:inline">{{ step.short }}</span>
+        </div>
+        
+        <div *ngIf="i < pipelineSteps.length - 1"
+          class="w-4 h-px shrink-0"
+          [style.background]="getStepStatus(step.key) === 'done' || getStepStatus(pipelineSteps[i + 1].key) === 'done' ? 'var(--success)' : 'var(--border)'"
+          [style.opacity]="getStepStatus(step.key) === 'done' || getStepStatus(pipelineSteps[i + 1].key) === 'done' ? 0.3 : 1"
+        ></div>
+      </ng-container>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button *ngIf="currentStage === 'completed' || currentStage === 'failed'" class="btn-ghost text-xs py-1.5 px-3 flex items-center gap-1">
+        <lucide-icon [img]="icons.RefreshCw" [size]="12"></lucide-icon>
+        Re-run
+      </button>
+      <span *ngIf="currentStage !== 'completed' && currentStage !== 'failed'" class="text-xs text-muted-foreground">
+        Step {{ Math.max(0, currentIndex) + 1 }} of {{ stageOrder.length }}
+      </span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<div class="min-h-screen flex flex-col">
+  <app-case-workspace-header
+    [copilotOpen]="copilotOpen"
+    (toggleCopilot)="copilotOpen = !copilotOpen"
+    [caseData]="caseData"
+    (startResearch)="handleStartResearch()"
+    [isResearching]="isResearching"
+  ></app-case-workspace-header>
+
+  <app-research-pipeline-bar [currentStage]="caseData?.status || 'idle'"></app-research-pipeline-bar>
+
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Main workspace -->
+    <div
+      class="flex-1 min-w-0 overflow-y-auto scrollbar-thin transition-all duration-300 relative"
+      style="max-height: calc(100vh - 128px)"
+    >
+      <div *ngIf="isResearching" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-background/60 backdrop-blur-md">
+        <lucide-icon [img]="icons.Loader2" [size]="42" class="animate-spin text-primary mb-4 block"></lucide-icon>
+        <div class="text-sm font-semibold tracking-wide uppercase text-primary animate-pulse">Starting Research Pipeline</div>
+        <p class="text-xs text-muted-foreground mt-2 max-w-xs text-center opacity-70">
+          NyayaMitra is initializing the legal AI agents.
+        </p>
+      </div>
+
+      <app-case-workspace-tabs
+        [activeTab]="activeTab"
+        (tabChange)="activeTab = $event"
+        [caseData]="caseData"
+      ></app-case-workspace-tabs>
+    </div>
+
+    <!-- Copilot sidebar -->
+    <div
+      class="shrink-0 overflow-hidden transition-all duration-300 bg-[var(--background)] h-full"
+      [style.width]="copilotOpen ? '360px' : '0px'"
+      [style.border-left]="copilotOpen ? '1px solid rgba(0,0,0,0.05)' : 'none'"
+    >
+      <app-copilot-sidebar *ngIf="copilotOpen" [caseData]="caseData"></app-copilot-sidebar>
+    </div>
+  </div>
+</div>

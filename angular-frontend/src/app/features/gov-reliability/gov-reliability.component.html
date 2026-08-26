@@ -1,0 +1,121 @@
+<div class="min-h-screen pb-20 bg-grid-pattern">
+  <header class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex flex-col justify-center bg-white border-b border-black/5 backdrop-blur-md">
+    <h1 class="text-lg font-bold text-foreground">System Reliability</h1>
+    <p class="text-xs text-muted-foreground">Citation reliability scorecard and aggregate usage reporting — NyayaMitra AI performance metrics</p>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-8 max-w-screen-2xl mx-auto space-y-6">
+    
+    <!-- Citation Reliability Scorecard -->
+    <section>
+      <div class="flex items-center gap-2 mb-4">
+        <lucide-icon [img]="icons['ShieldCheck']" [size]="14" class="text-primary"></lucide-icon>
+        <h2 class="text-foreground font-semibold" style="font-size: 14px;">Citation Reliability Scorecard</h2>
+        <span class="rounded-full px-2 py-0.5" style="background: rgba(122,28,28,0.1); border: 1px solid rgba(122,28,28,0.2); font-size: 10px; color: var(--primary); font-weight: 600;">
+          Computed 21 Aug 2026, 14:00 IST
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div *ngFor="let card of scorecardData" class="rounded-xl p-5" style="background: var(--card); border: 1px solid var(--border)">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: rgba(122,28,28,0.1);" [style.color]="card.color">
+              <lucide-icon [img]="icons[card.iconName]" [size]="20"></lucide-icon>
+            </div>
+            <!-- Trend badge -->
+            <span class="rounded-full px-2 py-0.5"
+                  [ngStyle]="{
+                    'background': (card.trendDir === 'up' && !card.lowerIsBetter) ? 'rgba(74,222,128,0.1)' : (card.trendDir === 'down' && card.lowerIsBetter) ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)',
+                    'color': (card.trendDir === 'up' && !card.lowerIsBetter) ? 'var(--success)' : (card.trendDir === 'down' && card.lowerIsBetter) ? 'var(--success)' : 'var(--error)',
+                    'border': '1px solid rgba(0,0,0,0.06)'
+                  }"
+                  style="font-size: 10px; font-weight: 600;">
+              {{ card.trend }}
+            </span>
+          </div>
+
+          <p class="font-bold" [style.color]="card.color" style="font-size: 36px; letter-spacing: -0.03em; line-height: 1;">
+            {{ card.value }}
+            <span style="font-size: 18px; font-weight: 600; margin-left: 2px;">{{ card.unit }}</span>
+          </p>
+
+          <p class="text-foreground font-semibold mt-1" style="font-size: 13px;">{{ card.label }}</p>
+          
+          <span *ngIf="card.lowerIsBetter" class="inline-block rounded px-1.5 py-0.5 mt-1" style="font-size: 10px; background: rgba(122,28,28,0.08); color: var(--primary); font-weight: 600;">
+            Lower is better
+          </span>
+
+          <p class="text-muted-foreground mt-2" style="font-size: 11px; line-height: 1.5;">
+            {{ card.description }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Methodology note -->
+      <div class="mt-4 rounded-lg px-4 py-3 flex items-start gap-2" style="background: rgba(122,28,28,0.04); border: 1px solid rgba(122,28,28,0.12)">
+        <lucide-icon [img]="icons['Zap']" [size]="13" class="text-primary flex-shrink-0 mt-px"></lucide-icon>
+        <p class="text-muted-foreground" style="font-size: 12px; line-height: 1.6;">
+          <strong class="text-foreground">Methodology:</strong> Scores are computed weekly against a curated golden-set of 2,400 verified Indian legal queries spanning Supreme Court, High Court, and Tribunal precedents. Hallucination detection uses cross-reference matching against SCC Online, Manupatra, and Indian Kanoon citation databases. No individual case content is used in aggregate scoring.
+        </p>
+      </div>
+    </section>
+
+    <!-- Aggregate Usage Reporting -->
+    <section class="rounded-xl p-5" style="background: var(--card); border: 1px solid var(--border)">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-foreground font-semibold" style="font-size: 14px;">Aggregate Usage Reporting — All India</h2>
+          <p class="text-muted-foreground" style="font-size: 12px; margin-top: 2px;">
+            Privacy-respecting aggregate counts only — no litigant names, no case titles
+          </p>
+        </div>
+        <span class="rounded-full px-2.5 py-1" style="background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); font-size: 11px; color: var(--success); font-weight: 600;">
+          DPDP Compliant — Aggregate Only
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full gov-dense" style="border-collapse: separate; border-spacing: 0;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <th class="text-left text-muted-foreground" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 12px; white-space: nowrap;">Jurisdiction</th>
+              <th class="text-left text-muted-foreground" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 12px; white-space: nowrap;">High Court</th>
+              <th class="text-left text-muted-foreground" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 12px; white-space: nowrap;">Active Advocates</th>
+              <th class="text-left text-muted-foreground" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 12px; white-space: nowrap;">Research Sessions</th>
+              <th class="text-left text-muted-foreground" style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 12px; white-space: nowrap;">Avg. Time-to-Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of usageData; let i = index" [style.background]="i % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.01)'" style="border-bottom: 1px solid var(--border);">
+              <td class="text-foreground font-medium" style="font-size: 13px; padding: 8px 12px;">{{ row.jurisdiction }}</td>
+              <td class="text-muted-foreground" style="font-size: 12px; padding: 8px 12px;">{{ row.court }}</td>
+              <td style="padding: 8px 12px;">
+                <span class="text-foreground font-semibold" style="font-size: 13px;">{{ row.activeAdvocates | number }}</span>
+              </td>
+              <td style="padding: 8px 12px;">
+                <span style="font-size: 13px; font-weight: 600; color: var(--primary);">{{ row.researchSessions | number }}</span>
+              </td>
+              <td style="padding: 8px 12px;">
+                <span class="rounded-full px-2 py-0.5"
+                      [style.background]="row.avgTimeToReportMins <= 20 ? 'rgba(74,222,128,0.1)' : 'rgba(245,158,11,0.1)'"
+                      [style.color]="row.avgTimeToReportMins <= 20 ? 'var(--success)' : 'var(--warning)'"
+                      [style.border]="row.avgTimeToReportMins <= 20 ? '1px solid rgba(74,222,128,0.2)' : '1px solid rgba(245,158,11,0.2)'"
+                      style="font-size: 12px; font-weight: 600;">
+                  {{ row.avgTimeToReportMins }} min
+                </span>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr style="border-top: 1px solid var(--border);">
+              <td colspan="2" class="text-muted-foreground font-semibold" style="font-size: 12px; padding: 10px 12px;">All India Total (15 jurisdictions shown)</td>
+              <td class="text-foreground font-bold" style="font-size: 13px; padding: 10px 12px;">{{ totalAdvocates | number }}</td>
+              <td style="font-size: 13px; font-weight: 700; padding: 10px 12px; color: var(--primary);">{{ totalSessions | number }}</td>
+              <td class="text-muted-foreground" style="font-size: 12px; padding: 10px 12px;">{{ avgTimeToReport }} min avg</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<div
+  class="w-full h-full flex flex-col justify-between p-12 xl:p-16 relative overflow-hidden"
+  style="background: var(--background)"
+>
+  <!-- Background pattern -->
+  <div class="absolute inset-0 bg-grid-pattern opacity-10"></div>
+  <div class="relative z-10">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 mb-12">
+      <div class="w-12 h-12 flex items-center justify-center">
+        <img src="/assets/images/favicon.png" alt="NyayaMitra Logo" class="w-full h-full object-contain rounded-lg" />
+      </div>
+      <div>
+        <span class="text-xl font-bold text-foreground block leading-none">NyayaMitra</span>
+        <span class="text-xs text-muted-foreground">Legal Research Copilot</span>
+      </div>
+    </div>
+
+    <!-- Hero headline -->
+    <div class="mb-8">
+      <h1 class="text-4xl xl:text-5xl font-extrabold leading-tight mb-4">
+        <span class="text-foreground">{{ titleLines[0] || 'Research Law.' }}</span>
+        <br *ngIf="titleLines.length > 1" />
+        <span class="text-[var(--primary)]">{{ titleLines[1] || 'Verify Citations.' }}</span>
+        <br *ngIf="titleLines.length > 2" />
+        <span class="text-foreground">{{ titleLines[2] || 'Win Cases.' }}</span>
+      </h1>
+      <p class="text-base text-muted-foreground leading-relaxed max-w-sm">
+        {{ subtitle }}
+      </p>
+    </div>
+
+    <!-- Feature list -->
+    <div class="space-y-3 mb-10">
+      <div *ngFor="let f of features" class="flex items-start gap-3">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+          style="background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.2)">
+          <lucide-icon [img]="f.icon" [size]="14" class="text-primary"></lucide-icon>
+        </div>
+        <span class="text-sm text-muted-foreground">{{ f.text }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="relative z-10">
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div *ngFor="let s of stats" class="bg-white p-4 text-center rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-colors">
+        <div class="text-2xl font-extrabold text-[var(--primary)] mb-1">{{ s.value }}</div>
+        <div class="text-xs text-muted-foreground">{{ s.label }}</div>
+      </div>
+    </div>
+
+    <!-- NyayaGuard badge -->
+    <div class="flex items-center gap-3 rounded-xl px-4 py-3"
+      style="background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.15)">
+      <lucide-icon [img]="Shield" [size]="18" class="text-success shrink-0"></lucide-icon>
+      <div>
+        <div class="text-xs font-bold text-success">NYAYAGUARD™ ACTIVE</div>
+        <div class="text-xs text-muted-foreground">4-stage citation verification on every research output</div>
+      </div>
+      <div class="ml-auto w-2 h-2 rounded-full bg-success animate-pulse shrink-0"></div>
+    </div>
+
+    <!-- Privacy notice -->
+    <p class="text-xs text-muted-foreground mt-4 leading-relaxed">
+      🔒 Documents are processed locally using IndexedDB. Your case files never leave your device.
+    </p>
+  </div>
+</div>

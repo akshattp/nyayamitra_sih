@@ -1,0 +1,196 @@
+<div class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 overflow-hidden">
+  <!-- Header -->
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between gap-4">
+    <div>
+      <h3 class="text-base font-bold text-foreground">Recent Cases</h3>
+      <p class="text-xs text-muted-foreground mt-0.5 font-medium">{{ filtered.length }} cases total</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="absolute left-3 top-0 bottom-0 flex items-center pointer-events-none">
+          <lucide-icon [img]="icons.Search" [size]="14" class="text-muted-foreground"></lucide-icon>
+        </div>
+        <input
+          type="text"
+          placeholder="Search cases, clients..."
+          [(ngModel)]="search"
+          (ngModelChange)="page = 1"
+          style="padding-left: 2.25rem;"
+          class="input-field pr-4 py-2 text-sm w-72 bg-background border border-black/10 rounded-xl outline-none focus:border-primary transition-all"
+        />
+      </div>
+      <div class="relative">
+        <button (click)="showFilters = !showFilters" class="py-2 px-4 text-sm font-semibold text-foreground gap-2 flex items-center bg-white border border-black/10 rounded-xl hover:bg-black/5 shadow-sm transition-all">
+          <lucide-icon [img]="icons.Filter" [size]="14"></lucide-icon>
+          Filters
+        </button>
+
+        <!-- Filters Overlay -->
+        <div *ngIf="showFilters" class="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-black/5 p-4 z-50">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Filter Options</h4>
+            <button *ngIf="filterStatus || filterNyayaGuard" (click)="filterStatus = ''; filterNyayaGuard = ''" class="text-xs text-primary font-medium hover:underline">Clear</button>
+          </div>
+          
+          <div class="space-y-4">
+            <div>
+              <label class="text-xs font-semibold text-foreground mb-1.5 block">Case Status</label>
+              <select [(ngModel)]="filterStatus" class="w-full text-sm bg-background border border-black/5 rounded-lg px-2 py-2 outline-none focus:border-primary transition-all">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Under Research">Under Research</option>
+                <option value="Completed">Completed</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="text-xs font-semibold text-foreground mb-1.5 block">NyayaGuard Status</label>
+              <select [(ngModel)]="filterNyayaGuard" class="w-full text-sm bg-background border border-black/5 rounded-lg px-2 py-2 outline-none focus:border-primary transition-all">
+                <option value="">All NyayaGuard Statuses</option>
+                <option value="VERIFIED">Verified</option>
+                <option value="UNVERIFIED">Unverified</option>
+                <option value="WARNING">Warning</option>
+                <option value="ERROR">Error</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto scrollbar-thin">
+    <table class="w-full min-w-[900px]">
+      <thead>
+        <tr class="border-b border-black/5 bg-foreground/[0.01]">
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('name')">
+            <div class="flex items-center gap-1.5">Case Name <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'name' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('type')">
+            <div class="flex items-center gap-1.5">Type <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'type' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('client')">
+            <div class="flex items-center gap-1.5">Client <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'client' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('status')">
+            <div class="flex items-center gap-1.5">Status <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'status' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest select-none">
+            <div class="flex items-center gap-1.5">Deadline</div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('citationsVerified')">
+            <div class="flex items-center gap-1.5">Citations <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'citationsVerified' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('nyayaGuard')">
+            <div class="flex items-center gap-1.5">NyayaGuard <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'nyayaGuard' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none" (click)="handleSort('lastUpdated')">
+            <div class="flex items-center gap-1.5">Updated <lucide-icon [img]="icons.ArrowUpDown" [size]="10" [class]="sortCol === 'lastUpdated' ? 'text-primary' : 'opacity-30'"></lucide-icon></div>
+          </th>
+          <th class="px-4 py-3 text-left text-2xs font-semibold text-muted-foreground uppercase tracking-widest w-16">
+            Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of paginated" class="border-b border-black/5 hover:bg-foreground/[0.02] transition-all duration-150 group" [ngClass]="{'opacity-0 max-h-0 overflow-hidden': deletingId === row.id}">
+          <td class="px-4 py-3">
+            <a [routerLink]="[workspacePath, row.id]" class="text-sm font-medium text-foreground hover:text-primary transition-colors line-clamp-1 max-w-[200px] block" [title]="row.name">
+              {{ row.name }}
+            </a>
+          </td>
+          <td class="px-4 py-3">
+            <span [class]="typeStyles[row.type] || 'badge badge-neutral'">{{ row.type }}</span>
+          </td>
+          <td class="px-4 py-3">
+            <span class="text-sm text-muted-foreground truncate max-w-[120px] block">{{ row.client }}</span>
+          </td>
+          <td class="px-4 py-3">
+            <span [class]="statusStyles[row.status]">{{ row.status }}</span>
+          </td>
+          <td class="px-4 py-3">
+            <app-statutory-deadline-badge [compact]="true" [deadline]="getDeadline(row)"></app-statutory-deadline-badge>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-semibold text-foreground tabular-nums">{{ row.citationsVerified }}</span>
+              <span class="text-xs text-muted-foreground">/ {{ row.citationsTotal }}</span>
+              <div *ngIf="row.citationsTotal > 0" class="w-12 h-1 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  class="h-full rounded-full transition-all"
+                  [style.width.%]="(row.citationsVerified / row.citationsTotal) * 100"
+                  [style.background]="row.citationsVerified === row.citationsTotal ? 'var(--success)' : 'var(--warning)'"
+                ></div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3">
+            <app-nyaya-guard-badge [status]="row.nyayaGuard" size="sm"></app-nyaya-guard-badge>
+          </td>
+          <td class="px-4 py-3">
+            <span class="text-xs text-muted-foreground font-mono">{{ row.lastUpdated }}</span>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <a
+                [routerLink]="[workspacePath, row.id]"
+                class="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all"
+                title="Open case workspace"
+              >
+                <lucide-icon [img]="icons.Eye" [size]="14"></lucide-icon>
+              </a>
+              <button
+                (click)="deleteCase(row.id)"
+                class="p-1.5 rounded-lg text-muted-foreground hover:text-error hover:bg-error/10 transition-all"
+                title="Delete case — this cannot be undone"
+              >
+                <lucide-icon [img]="icons.Trash2" [size]="14"></lucide-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="paginated.length === 0">
+          <td colspan="9" class="px-4 py-12 text-center">
+            <div class="text-muted-foreground">
+              <lucide-icon [img]="icons.FolderOpen" [size]="32" class="mx-auto mb-2 opacity-30"></lucide-icon>
+              <p class="text-sm font-medium">No cases match your search</p>
+              <p class="text-xs mt-1">Try a different search term or clear the filter</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="px-6 py-4 border-t border-black/5 flex items-center justify-between">
+    <p class="text-xs text-muted-foreground">
+      Showing {{ (page - 1) * perPage + 1 > sorted.length ? 0 : Math.min((page - 1) * perPage + 1, sorted.length) }}–{{ Math.min(page * perPage, sorted.length) }} of {{ sorted.length }} cases
+    </p>
+    <div class="flex items-center gap-1">
+      <button
+        (click)="page = Math.max(1, page - 1)"
+        [disabled]="page === 1"
+        class="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+      >
+        <lucide-icon [img]="icons.ChevronLeft" [size]="14"></lucide-icon>
+      </button>
+      <button *ngFor="let p of pagesArray"
+        (click)="page = p"
+        class="w-7 h-7 rounded-lg text-xs font-medium transition-all"
+        [ngClass]="page === p ? 'gradient-bg text-white' : 'text-muted-foreground hover:text-foreground hover:bg-white/10'"
+      >
+        {{ p }}
+      </button>
+      <button
+        (click)="page = Math.min(totalPages, page + 1)"
+        [disabled]="page === totalPages || totalPages === 0"
+        class="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+      >
+        <lucide-icon [img]="icons.ChevronRight" [size]="14"></lucide-icon>
+      </button>
+    </div>
+  </div>
+</div>

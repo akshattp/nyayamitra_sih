@@ -1,0 +1,297 @@
+<div class="min-h-screen pb-20 overflow-y-auto bg-[var(--background)]">
+  <div class="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-xl mx-auto space-y-6">
+    <!-- Hero search -->
+    <div class="mb-8 text-center mt-12">
+      <h2 class="text-3xl font-extrabold text-foreground mb-1">Legal Intelligence Network</h2>
+      <p class="text-sm text-muted-foreground mb-5">Search judgments, acts, sections, and constitutional articles — and explore their legal network</p>
+
+      <div class="relative max-w-xl mx-auto flex items-center bg-white p-1.5 rounded-2xl shadow-sm border border-black/5">
+        <lucide-icon [img]="Search" [size]="18" class="text-muted-foreground/60 pointer-events-none shrink-0 flex items-center ml-3"></lucide-icon>
+        <input type="text" [(ngModel)]="query" (input)="onSearchChange()"
+          placeholder='Search "Article 21", "Municipal Corporation sealing", "BNSS"...'
+          class="w-full bg-transparent border-none focus:ring-0 pl-3 pr-10 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 font-semibold outline-none" />
+      </div>
+
+      <!-- Quick topic chips -->
+      <div class="flex flex-wrap justify-center gap-2 mt-5">
+        <button *ngFor="let t of TOPICS" (click)="setTopic(t)"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-muted-foreground shadow-sm hover:shadow-md hover:text-[var(--primary)] transition-all border border-black/5 cursor-pointer">
+          {{ t.label }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="searchError"
+      class="flex items-center gap-2 text-sm text-red-500 bg-red-500/10 rounded-xl px-4 py-3 mb-6">
+      <lucide-icon [img]="AlertCircle" [size]="15"></lucide-icon>
+      {{ searchError }}
+    </div>
+
+    <!-- Searching State (Centered Loader) -->
+    <div *ngIf="searching" class="flex flex-col items-center justify-center py-24">
+      <div class="book-loader-front mb-6">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          <path class="page-flip" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          <path class="page-flip delay-1" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          <path class="page-flip delay-2" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+      </div>
+      <span class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Searching Legal Database...</span>
+    </div>
+
+    <!-- Main grid -->
+    <div *ngIf="!searching" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Results list -->
+      <div class="lg:col-span-1">
+        <div *ngIf="results.length > 0">
+          <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+            {{ results.length }} results for "{{ query }}"
+          </h3>
+          <div class="space-y-2">
+            <div *ngFor="let r of results" (click)="selectEntity(r)"
+              class="bg-white rounded-2xl p-4 cursor-pointer transition-all duration-200 border flex flex-col gap-2"
+              [ngClass]="selectedEntity?.id === r.id ? 'shadow-md border-transparent ring-2 ring-[var(--primary)]/20' : 'shadow-sm border-black/5 hover:shadow-md hover:border-[var(--primary)]/30'"
+              [ngStyle]="{'background': selectedEntity?.id === r.id ? getColor(r.type) + '08' : '#ffffff'}">
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                  [ngStyle]="{'background': getColor(r.type) + '22'}">
+                  <lucide-icon [img]="getTypeIcon(r.type)" [size]="13" [color]="getColor(r.type)"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-0.5">
+                    <span
+                      class="inline-flex items-center gap-1 text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                      [ngStyle]="{'background': getColor(r.type) + '22', 'color': getColor(r.type)}">
+                      {{ r.type }}
+                    </span>
+                    <span *ngIf="r.year" class="text-2xs text-muted-foreground">{{ r.year }}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-foreground leading-snug truncate">{{ r.title }}</p>
+                  <p *ngIf="r.court" class="text-2xs text-muted-foreground mt-0.5">{{ r.court }}</p>
+                </div>
+                <lucide-icon [img]="ChevronRight" [size]="14" class="text-muted-foreground shrink-0 mt-1"></lucide-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="results.length === 0 && !searching && !query" class="text-center py-12">
+          <lucide-icon [img]="Network" [size]="40" class="mx-auto text-muted-foreground/40 mb-3"></lucide-icon>
+          <p class="text-sm text-muted-foreground font-medium">Search to explore the legal network</p>
+          <p class="text-xs text-muted-foreground mt-1">Find judgments, acts, sections and articles</p>
+        </div>
+      </div>
+
+      <!-- Right: Entity panel + Network -->
+      <div class="lg:col-span-2 space-y-4">
+
+        <!-- Entity Detail Panel -->
+        <div *ngIf="selectedEntity && !networkGraph"
+          class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 p-8 h-full flex flex-col">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                [ngStyle]="{'background': getColor(selectedEntity.type) + '22'}">
+                <lucide-icon [img]="getTypeIcon(selectedEntity.type)" [size]="20"
+                  [color]="getColor(selectedEntity.type)"></lucide-icon>
+              </div>
+              <div>
+                <span
+                  class="inline-flex items-center gap-1 text-2xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                  [ngStyle]="{'background': getColor(selectedEntity.type) + '22', 'color': getColor(selectedEntity.type)}">
+                  {{ selectedEntity.type }}
+                </span>
+                <h3 class="text-sm font-bold text-foreground mt-1 leading-snug">{{ selectedEntity.title }}</h3>
+              </div>
+            </div>
+            <button (click)="selectedEntity = null"
+              class="text-muted-foreground hover:text-foreground shrink-0 p-1 rounded hover:bg-black/5">
+              <lucide-icon [img]="X" [size]="16"></lucide-icon>
+            </button>
+          </div>
+
+          <div class="space-y-2 mb-4 flex-1 overflow-y-auto">
+            <div *ngIf="selectedEntity.court" class="flex items-start gap-2 text-xs"><span
+                class="text-muted-foreground w-16 shrink-0 mt-0.5">Court</span><span class="text-foreground font-medium flex-1">{{
+                selectedEntity.court }}</span></div>
+            <div *ngIf="selectedEntity.year" class="flex items-start gap-2 text-xs"><span
+                class="text-muted-foreground w-16 shrink-0 mt-0.5">Date</span><span class="text-foreground font-medium flex-1">{{
+                selectedEntity.year }}</span></div>
+            <div *ngIf="selectedEntity.citation" class="flex items-start gap-2 text-xs"><span
+                class="text-muted-foreground w-16 shrink-0 mt-0.5">Citation</span><span class="text-foreground font-medium flex-1">{{
+                selectedEntity.citation }}</span></div>
+            <div *ngIf="selectedEntity.bench" class="flex items-start gap-2 text-xs"><span
+                class="text-muted-foreground w-16 shrink-0 mt-0.5">Bench</span><span class="text-foreground flex-1">{{
+                selectedEntity.bench }}</span></div>
+            <div *ngIf="selectedEntity.source" class="flex items-start gap-2 text-xs"><span
+                class="text-muted-foreground w-16 shrink-0 mt-0.5">Source</span><span class="text-foreground flex-1">{{
+                selectedEntity.source }}</span></div>
+            <div *ngIf="selectedEntity.snippet" class="pt-2 border-t border-[var(--border)]">
+              <p class="text-xs text-muted-foreground leading-relaxed">{{ selectedEntity.snippet }}...</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t border-[var(--border)]">
+            <button (click)="loadNetwork(selectedEntity)"
+              class="w-full btn-primary text-xs py-2 gap-2 flex items-center justify-center">
+              <lucide-icon [img]="Network" [size]="13"></lucide-icon> Explore Network
+            </button>
+            <a *ngIf="selectedEntity.source_url" [href]="selectedEntity.source_url" target="_blank"
+              class="w-full btn-ghost text-xs py-2 gap-2 flex items-center justify-center border border-[var(--border)]">
+              <lucide-icon [img]="ExternalLink" [size]="13"></lucide-icon> View Judgment
+            </a>
+          </div>
+        </div>
+
+        <div *ngIf="loadingNetwork"
+          class="flex items-center justify-center py-16 bg-white rounded-[1.5rem] border border-black/5 shadow-[0_4px_20px_rgb(0,0,0,0.04)]">
+          <div class="book-loader-front" style="width: 48px; height: 48px; margin: 0 16px 0 0;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              <path class="page-flip" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              <path class="page-flip delay-1" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              <path class="page-flip delay-2" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <span class="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Loading Legal Network...</span>
+        </div>
+
+        <!-- Network Graph SVG -->
+        <div *ngIf="networkGraph && !loadingNetwork"
+          class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] p-8 border border-black/5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-foreground flex items-center gap-2">
+                <lucide-icon [img]="Network" [size]="15" class="text-[var(--primary)]"></lucide-icon>
+                Legal Network
+              </h3>
+              <p class="text-xs text-muted-foreground mt-0.5">{{ networkGraph.nodes.length }} authorities · {{
+                networkGraph.edges.length }} relationships · Click edge for details</p>
+            </div>
+            <button (click)="networkGraph = null"
+              class="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-black/5">
+              <lucide-icon [img]="X" [size]="16"></lucide-icon>
+            </button>
+          </div>
+
+          <div class="relative w-full overflow-hidden rounded-2xl">
+            <svg #svgElement [attr.viewBox]="viewBox.x + ' ' + viewBox.y + ' ' + viewBox.w + ' ' + viewBox.h"
+              class="w-full rounded-xl cursor-grab active:cursor-grabbing bg-[var(--muted)]"
+              style="height: 420px; user-select: none;" (mousedown)="onMouseDown($event)"
+              (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()">
+
+              <!-- Edges -->
+              <g *ngFor="let edge of networkGraph.edges; let i = index">
+                <ng-container *ngIf="graphPositions[edge.source] && graphPositions[edge.target]">
+                  <line [attr.x1]="graphPositions[edge.source].x" [attr.y1]="graphPositions[edge.source].y"
+                    [attr.x2]="graphPositions[edge.target].x" [attr.y2]="graphPositions[edge.target].y"
+                    [attr.stroke]="getRelColor(edge.relation)"
+                    [attr.stroke-width]="(hoveredNode === edge.source || hoveredNode === edge.target) ? 2.5 : 1.5"
+                    [attr.stroke-opacity]="(hoveredNode === edge.source || hoveredNode === edge.target) ? 0.9 : 0.4"
+                    [attr.stroke-dasharray]="edge.relation === 'references' ? '4 3' : null"
+                    (click)="selectedEdge = (selectedEdge?.target === edge.target ? null : edge)"
+                    class="cursor-pointer transition-all" />
+                  <!-- Relation label on hover or default faint -->
+                  <text [attr.x]="(graphPositions[edge.source].x + graphPositions[edge.target].x) / 2"
+                    [attr.y]="(graphPositions[edge.source].y + graphPositions[edge.target].y) / 2 - 5"
+                    text-anchor="middle" font-size="9" [attr.fill]="getRelColor(edge.relation)"
+                    [attr.opacity]="(hoveredNode === edge.source || hoveredNode === edge.target) ? 0.95 : 0.55"
+                    font-weight="600" style="pointer-events: none;">
+                    {{ edge.relation | uppercase }}
+                  </text>
+                </ng-container>
+              </g>
+
+              <!-- Nodes -->
+              <g *ngFor="let node of networkGraph.nodes" class="cursor-pointer" (mouseenter)="hoveredNode = node.id"
+                (mouseleave)="hoveredNode = null" (click)="handleNodeClick(node)">
+                <ng-container *ngIf="graphPositions[node.id]">
+                  <!-- Glow -->
+                  <circle *ngIf="node.id === networkGraph.center_id || hoveredNode === node.id"
+                    [attr.cx]="graphPositions[node.id].x" [attr.cy]="graphPositions[node.id].y"
+                    [attr.r]="(node.id === networkGraph.center_id ? 32 : 22) + 8" [attr.fill]="getColor(node.type)"
+                    opacity="0.12" />
+                  <!-- Base Node -->
+                  <circle [attr.cx]="graphPositions[node.id].x" [attr.cy]="graphPositions[node.id].y"
+                    [attr.r]="node.id === networkGraph.center_id ? 32 : 22" [attr.fill]="getColor(node.type)"
+                    [attr.opacity]="hoveredNode === node.id ? 1 : 0.85" stroke="white"
+                    [attr.stroke-width]="node.id === networkGraph.center_id ? 3 : 1.5" />
+                  <!-- Letter -->
+                  <text [attr.x]="graphPositions[node.id].x" [attr.y]="graphPositions[node.id].y + 1"
+                    text-anchor="middle" dominant-baseline="middle"
+                    [attr.font-size]="node.id === networkGraph.center_id ? 13 : 10" fill="white" font-weight="700"
+                    style="pointer-events: none;">
+                    {{ node.type[0] | uppercase }}
+                  </text>
+                  <!-- Label -->
+                  <text [attr.x]="graphPositions[node.id].x"
+                    [attr.y]="graphPositions[node.id].y + (node.id === networkGraph.center_id ? 32 : 22) + 12"
+                    text-anchor="middle" font-size="9" fill="var(--foreground)"
+                    [attr.font-weight]="node.id === networkGraph.center_id ? 700 : 400" opacity="0.85"
+                    style="pointer-events: none;">
+                    {{ (node.title.length > 24 ? (node.title | slice:0:22) + '…' : node.title) }}
+                  </text>
+                </ng-container>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap gap-3 mt-3">
+            <span *ngFor="let type of Object.keys(typeColors)"
+              class="flex items-center gap-1.5 text-xs text-muted-foreground capitalize">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" [ngStyle]="{'background': typeColors[type]}"></span>
+              {{ type }}
+            </span>
+          </div>
+
+          <!-- Edge Detail Hover -->
+          <div *ngIf="selectedEdge"
+            class="absolute top-16 right-4 w-64 bg-white rounded-xl p-4 shadow-xl border border-[var(--border)]">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-foreground mx-0 uppercase tracking-wider">Relationship</span>
+              <button (click)="selectedEdge = null" class="text-muted-foreground hover:text-foreground">
+                <lucide-icon [img]="X" [size]="14"></lucide-icon>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xs font-bold uppercase px-2 py-0.5 rounded"
+                [ngStyle]="{'background': getRelColor(selectedEdge.relation) + '22', 'color': getRelColor(selectedEdge.relation)}">
+                {{ selectedEdge.relation }}
+              </span>
+            </div>
+            <p *ngIf="selectedEdge.evidence" class="text-xs text-muted-foreground leading-relaxed line-clamp-4 mb-3">
+              <span class="font-semibold text-foreground">Evidence:</span> {{ selectedEdge.evidence }}
+            </p>
+            <p class="text-2xs text-muted-foreground">Click a node to explore</p>
+          </div>
+        </div>
+
+        <div *ngIf="!selectedEntity && !networkGraph && !loadingNetwork"
+          class="flex items-center justify-center py-20 bg-white rounded-[1.5rem] shadow-sm border border-black/5">
+          <div class="text-center">
+            <lucide-icon [img]="Info" [size]="36" class="mx-auto text-muted-foreground/40 mb-3"></lucide-icon>
+            <p class="text-sm text-muted-foreground font-medium">Select an entity to view details</p>
+            <p class="text-xs text-muted-foreground mt-1">Then click "Explore Network" to see its legal connections</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12">
+      <div *ngFor="let stat of STATS" class="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 flex flex-col group hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:border-[var(--primary)]/30 transition-all duration-300">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center mb-3"
+          [ngStyle]="{'background': stat.color + '20'}">
+          <lucide-icon [img]="stat.icon" [size]="16" [color]="stat.color"></lucide-icon>
+        </div>
+        <p class="text-sm font-bold text-foreground">{{ stat.label }}</p>
+        <p class="text-xs text-muted-foreground mt-0.5">{{ stat.desc }}</p>
+      </div>
+    </div>
+
+  </div>
+</div>

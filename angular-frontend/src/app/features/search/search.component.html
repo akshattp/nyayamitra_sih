@@ -1,0 +1,106 @@
+<div class="min-h-screen bg-grid-pattern pb-20">
+  <header class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between bg-white border-b border-black/5 backdrop-blur-md">
+    <div>
+      <h1 class="text-lg font-bold text-foreground">Global Search</h1>
+      <p class="text-xs text-muted-foreground">Search across all your cases, documents, and the legal knowledge base</p>
+    </div>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-8 max-w-5xl mx-auto">
+    <div class="flex flex-col items-center mb-10">
+      <div class="relative w-full max-w-2xl mb-6">
+        <div class="absolute left-5 top-0 bottom-0 flex items-center pointer-events-none">
+          <lucide-icon [img]="icons.Search" [size]="20" class="text-primary"></lucide-icon>
+        </div>
+        <input
+          type="text"
+          placeholder="Search cases, laws, precedents, or documents..."
+          [(ngModel)]="query"
+          (keydown)="handleKeyDown($event)"
+          style="padding-left: 3.5rem;"
+          class="pr-4 py-4 text-base w-full bg-white rounded-2xl border border-black/10 shadow-[0_4px_20px_rgb(0,0,0,0.04)] outline-none focus:border-primary focus:shadow-[0_8px_30px_rgb(122,28,28,0.12)] transition-all placeholder:text-muted-foreground text-foreground"
+        />
+        <button
+          (click)="handleSearch()"
+          [disabled]="isLoading"
+          class="absolute right-3 top-1/2 -translate-y-1/2 btn-primary py-1.5 px-4 text-sm rounded-xl disabled:opacity-60 flex items-center justify-center"
+        >
+          <lucide-icon *ngIf="isLoading" [img]="icons.Loader2" [size]="14" class="animate-spin"></lucide-icon>
+          <span *ngIf="!isLoading">Search</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap justify-center">
+        <button *ngFor="let cat of categories"
+          (click)="activeCategory = cat"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition-all border"
+          [ngClass]="activeCategory === cat ? 'bg-primary/10 text-primary border-primary/20 shadow-sm' : 'bg-white text-muted-foreground border-black/10 hover:bg-black/5 hover:text-foreground shadow-[0_2px_10px_rgb(0,0,0,0.02)]'"
+        >
+          {{ cat }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="space-y-4">
+      <h2 class="text-sm font-semibold text-foreground mb-4">
+        {{ hasSearched ? 'Search results for "' + query + '"' : 'Recent Searches & Suggestions' }}
+      </h2>
+
+      <div *ngIf="isLoading" class="flex items-center justify-center py-12 text-muted-foreground gap-2">
+        <lucide-icon [img]="icons.Loader2" [size]="18" class="animate-spin text-primary"></lucide-icon>
+        <span class="text-sm">Searching knowledge base...</span>
+      </div>
+
+      <div *ngIf="!isLoading && hasSearched && filtered.length === 0" class="text-center py-12 text-muted-foreground">
+        <lucide-icon [img]="icons.Search" [size]="32" class="mx-auto mb-3 opacity-30"></lucide-icon>
+        <p class="text-sm">{{ backendMessage || 'No results found. Try a different query.' }}</p>
+      </div>
+
+      <div *ngIf="!isLoading">
+        <div *ngFor="let result of filtered; let idx = index" class="mb-4">
+          <a *ngIf="result.source_url" [href]="result.source_url" target="_blank" rel="noopener noreferrer"
+            class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all flex gap-4 group block w-full"
+          >
+            <ng-container *ngTemplateOutlet="cardContent; context: { $implicit: result }"></ng-container>
+          </a>
+          <div *ngIf="!result.source_url"
+            class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all flex gap-4 group"
+          >
+            <ng-container *ngTemplateOutlet="cardContent; context: { $implicit: result }"></ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #cardContent let-result>
+  <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-1">
+    <lucide-icon [img]="typeIcon(result.type)" [size]="20"></lucide-icon>
+  </div>
+  <div class="flex-1 min-w-0">
+    <div class="flex justify-between items-start mb-1">
+      <h3 class="text-base font-bold text-foreground truncate pr-4 group-hover:text-primary transition-colors">
+        {{ result.title }}
+      </h3>
+      <div class="flex items-center gap-2">
+        <span *ngIf="result.source" class="text-xs text-muted-foreground mr-1">
+          Source: <span class="text-foreground font-medium">{{ result.source }}</span>
+        </span>
+        <span class="badge badge-neutral whitespace-nowrap text-2xs capitalize">{{ result.type }}</span>
+      </div>
+    </div>
+    <p class="text-sm text-muted-foreground line-clamp-2 mb-3">{{ result.snippet }}</p>
+    <div class="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
+      <span *ngIf="result.court" class="flex text-foreground/80">{{ result.court }}</span>
+      <span *ngIf="result.bench" class="flex items-center gap-1 text-foreground/70">
+        <span class="opacity-60">Bench:</span> {{ result.bench }}
+      </span>
+      <span *ngIf="result.author" class="flex items-center gap-1 text-foreground/70">
+        <span class="opacity-60">Author:</span> {{ result.author }}
+      </span>
+      <span *ngIf="result.year" class="font-mono bg-black/5 px-2 py-0.5 rounded">{{ result.year }}</span>
+      <span *ngIf="result.citation" class="font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">{{ result.citation }}</span>
+    </div>
+  </div>
+</ng-template>

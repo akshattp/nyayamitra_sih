@@ -1,0 +1,268 @@
+<div class="min-h-screen pb-20 bg-grid-pattern">
+  <header class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex flex-col justify-center bg-white border-b border-black/5 backdrop-blur-md">
+    <h1 class="text-lg font-bold text-foreground">Reports & Settings</h1>
+    <p class="text-xs text-muted-foreground">Export compliance reports, configure alerts, manage access control, and pilot scope</p>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-6 max-w-screen-2xl mx-auto space-y-6">
+
+    <!-- Section 1: Export Reports -->
+    <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+      <div class="flex items-start gap-3 mb-5">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-primary" style="background: rgba(122,28,28,0.1); border: 1px solid rgba(122,28,28,0.2);">
+          <lucide-icon [img]="icons['FileText']" [size]="16"></lucide-icon>
+        </div>
+        <div>
+          <h2 style="font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0;">Exportable Compliance Reports</h2>
+          <p style="font-size: 12px; color: var(--muted-foreground); margin: 3px 0 0;">Generate and download statutory compliance reports for ministry briefings and eCourts submissions</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+        <div>
+          <label class="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">Report Type</label>
+          <div class="relative">
+            <select [(ngModel)]="reportType" class="w-full input-field pr-8" style="background: var(--input); font-size: 13px;">
+              <option value="ministry_briefing">Ministry Briefing</option>
+              <option value="ecourts_phase3">eCourts Phase III Submission</option>
+              <option value="custom">Custom Report</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">From Date</label>
+          <input type="date" [(ngModel)]="dateFrom" class="w-full input-field" style="background: var(--input); font-size: 13px; color-scheme: light;">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">To Date</label>
+          <input type="date" [(ngModel)]="dateTo" class="w-full input-field" style="background: var(--input); font-size: 13px; color-scheme: light;">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">Jurisdiction Scope</label>
+          <div class="relative">
+            <select [(ngModel)]="reportScope" class="w-full input-field pr-8" style="background: var(--input); font-size: 13px;">
+              <option value="All India">All India</option>
+              <option *ngFor="let j of pilotJurisdictions" [value]="j">{{ j }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          (click)="handleGenerateReport()"
+          [disabled]="generating"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-lg border-none text-sm font-bold transition-colors"
+          [ngClass]="generating ? 'bg-primary/30 text-background cursor-not-allowed' : 'bg-primary text-background hover:bg-primary/90'"
+        >
+          <lucide-icon [img]="icons['Download']" [size]="14"></lucide-icon>
+          {{ generating ? 'Generating…' : 'Generate Report' }}
+        </button>
+        <div *ngIf="generated" class="flex items-center gap-1.5 text-success text-sm font-semibold">
+          <lucide-icon [img]="icons['Check']" [size]="14"></lucide-icon>
+          Report ready — PDF download initiated
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Alert Threshold -->
+    <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+      <div class="flex items-start gap-3 mb-5">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-primary" style="background: rgba(122,28,28,0.1); border: 1px solid rgba(122,28,28,0.2);">
+          <lucide-icon [img]="icons['Bell']" [size]="16"></lucide-icon>
+        </div>
+        <div>
+          <h2 style="font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0;">Alert Threshold Configuration</h2>
+          <p style="font-size: 12px; color: var(--muted-foreground); margin: 3px 0 0;">Set when breach-rate alerts are triggered and how they are delivered</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-6 items-end">
+        <div>
+          <label class="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">Notify when court breach rate exceeds</label>
+          <div class="flex items-center gap-2.5">
+            <input type="number" min="1" max="100" [(ngModel)]="threshold" class="w-20 text-center input-field font-bold" style="background: var(--input); font-size: 14px;">
+            <span class="text-sm font-semibold text-foreground">%</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-muted-foreground mb-2.5 uppercase tracking-wider">Notification Channels</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <div (click)="toggleEmailAlert()" class="w-4.5 h-4.5 rounded border flex items-center justify-center flex-shrink-0 cursor-pointer"
+                   [ngClass]="emailAlert ? 'border-primary bg-primary/15' : 'border-border bg-transparent'">
+                <lucide-icon *ngIf="emailAlert" [img]="icons['Check']" [size]="11" class="text-primary"></lucide-icon>
+              </div>
+              <span class="text-sm font-medium text-foreground">Email</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <div (click)="toggleInAppAlert()" class="w-4.5 h-4.5 rounded border flex items-center justify-center flex-shrink-0 cursor-pointer"
+                   [ngClass]="inAppAlert ? 'border-primary bg-primary/15' : 'border-border bg-transparent'">
+                <lucide-icon *ngIf="inAppAlert" [img]="icons['Check']" [size]="11" class="text-primary"></lucide-icon>
+              </div>
+              <span class="text-sm font-medium text-foreground">In-App</span>
+            </label>
+          </div>
+        </div>
+
+        <button
+          (click)="handleSaveAlerts()"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-semibold transition-all duration-200"
+          [ngStyle]="{
+            'background': alertSaved ? 'rgba(74,222,128,0.1)' : 'var(--border)',
+            'border-color': alertSaved ? 'rgba(74,222,128,0.3)' : 'var(--border)',
+            'color': alertSaved ? 'var(--success)' : 'var(--foreground)'
+          }"
+        >
+          <lucide-icon *ngIf="alertSaved" [img]="icons['Check']" [size]="13"></lucide-icon>
+          {{ alertSaved ? 'Saved' : 'Save Configuration' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 3: RBAC -->
+    <div class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 overflow-hidden">
+      <div class="px-6 py-6 pb-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-primary" style="background: rgba(122,28,28,0.1); border: 1px solid rgba(122,28,28,0.2);">
+            <lucide-icon [img]="icons['Users']" [size]="16"></lucide-icon>
+          </div>
+          <div>
+            <h2 style="font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0;">Role-Based Access Control</h2>
+            <p style="font-size: 12px; color: var(--muted-foreground); margin: 3px 0 0;">Manage user roles for this jurisdiction — Ministry Admin tier only</p>
+          </div>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full gov-dense">
+          <thead>
+            <tr class="bg-black/5 text-muted-foreground uppercase tracking-wider border-b border-border text-xs text-left">
+              <th class="py-3 px-4 pl-6 font-semibold">Name</th>
+              <th class="py-3 px-4 font-semibold">Email</th>
+              <th class="py-3 px-4 font-semibold">Court</th>
+              <th class="py-3 px-4 font-semibold">Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of rbacUsers" class="border-b border-border/10 hover:bg-black/5 transition-colors">
+              <td class="px-4 py-3 pl-6">
+                <span class="text-sm font-medium text-foreground">{{ u.name }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-xs text-muted-foreground font-mono">{{ u.email }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-xs text-muted-foreground">{{ u.court }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <div class="relative inline-block">
+                  <select
+                    [value]="u.role"
+                    (change)="handleRoleChange(u.id, $any($event.target).value)"
+                    class="input-field pr-7 py-1"
+                    style="background: var(--input); font-size: 12px;"
+                  >
+                    <option value="judge">High Court Judge</option>
+                    <option value="registrar">Court Registrar</option>
+                    <option value="ministry_admin">Ministry Admin</option>
+                  </select>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 4: DPDP Governance Notice -->
+    <div class="rounded-2xl p-5" style="background: rgba(74,222,128,0.04); border: 1px solid rgba(74,222,128,0.2);">
+      <div class="flex items-start gap-3 mb-4">
+        <lucide-icon [img]="icons['Shield']" [size]="16" class="text-success flex-shrink-0 mt-0.5"></lucide-icon>
+        <div>
+          <h2 style="font-size: 15px; font-weight: 700; color: var(--success); margin: 0;">DPDP Data Governance Notice</h2>
+          <p style="font-size: 12px; color: rgba(74,222,128,0.7); margin: 3px 0 0;">Digital Personal Data Protection Act, 2023 — Compliance Posture</p>
+        </div>
+      </div>
+      
+      <div class="flex flex-col gap-3">
+        <div class="flex gap-3 p-3 rounded-lg" style="background: rgba(74,222,128,0.04); border: 1px solid rgba(74,222,128,0.1);">
+          <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.3);">
+            <lucide-icon [img]="icons['Check']" [size]="11" class="text-success"></lucide-icon>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-success mb-1">Aggregate-Only Ministry Views</p>
+            <p class="text-xs m-0 leading-relaxed" style="color: rgba(74,222,128,0.7);">All data surfaced at the Ministry tier is aggregated at court/jurisdiction level. No individual litigant records, case content, or personally identifiable information is accessible from this portal.</p>
+          </div>
+        </div>
+        <div class="flex gap-3 p-3 rounded-lg" style="background: rgba(74,222,128,0.04); border: 1px solid rgba(74,222,128,0.1);">
+          <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.3);">
+            <lucide-icon [img]="icons['Check']" [size]="11" class="text-success"></lucide-icon>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-success mb-1">No Litigant-Level Data at Policy Tier</p>
+            <p class="text-xs m-0 leading-relaxed" style="color: rgba(74,222,128,0.7);">Compliance metrics, pendency counts, and breach alerts are computed server-side and transmitted as aggregate statistics only. Raw case data never leaves the court-level processing boundary.</p>
+          </div>
+        </div>
+        <div class="flex gap-3 p-3 rounded-lg" style="background: rgba(74,222,128,0.04); border: 1px solid rgba(74,222,128,0.1);">
+          <div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.3);">
+            <lucide-icon [img]="icons['Check']" [size]="11" class="text-success"></lucide-icon>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-success mb-1">Session-Scoped Case Processing</p>
+            <p class="text-xs m-0 leading-relaxed" style="color: rgba(74,222,128,0.7);">Any case-level data accessed by advocates via the Lawyer Portal is session-scoped and not retained beyond the active research session. No case content is stored in this portal's database.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Pilot Scope -->
+    <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+      <div class="flex items-start gap-3 mb-5">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-primary" style="background: rgba(122,28,28,0.1); border: 1px solid rgba(122,28,28,0.2);">
+          <lucide-icon [img]="icons['MapPin']" [size]="16"></lucide-icon>
+        </div>
+        <div>
+          <h2 style="font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0;">Pilot-Scope Deployment Configuration</h2>
+          <p style="font-size: 12px; color: var(--muted-foreground); margin: 3px 0 0;">Jurisdictions currently in-scope for this NyayaMitra deployment — Ministry Admin only</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-5">
+        <div *ngFor="let j of pilotJurisdictions" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-primary" style="background: rgba(122,28,28,0.08); border: 1px solid rgba(122,28,28,0.2);">
+          {{ j }}
+          <button (click)="handleRemoveJurisdiction(j)" class="bg-transparent border-none p-0 cursor-pointer flex items-center text-primary/50 hover:text-primary transition-colors">
+            <lucide-icon [img]="icons['Trash2']" [size]="11"></lucide-icon>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="availableToAdd.length > 0" class="flex gap-2.5 items-center">
+        <div class="relative">
+          <select [(ngModel)]="addingJurisdiction" class="input-field pr-8 py-2 min-w-[200px]" style="background: var(--input); font-size: 13px;" [ngClass]="{'text-foreground': addingJurisdiction, 'text-muted-foreground': !addingJurisdiction}">
+            <option value="">Select jurisdiction to add…</option>
+            <option *ngFor="let j of availableToAdd" [value]="j">{{ j }}</option>
+          </select>
+        </div>
+        <button
+          (click)="handleAddJurisdiction()"
+          [disabled]="!addingJurisdiction"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-sm font-semibold transition-colors"
+          [ngStyle]="{
+            'background': addingJurisdiction ? 'rgba(122,28,28,0.1)' : 'rgba(0,0,0,0.05)',
+            'border-color': addingJurisdiction ? 'rgba(122,28,28,0.25)' : 'var(--border)',
+            'color': addingJurisdiction ? 'var(--primary)' : 'var(--muted-foreground)'
+          }"
+        >
+          <lucide-icon [img]="icons['Plus']" [size]="13"></lucide-icon>
+          Add
+        </button>
+      </div>
+
+      <p class="text-xs text-muted-foreground mt-3.5">
+        {{ pilotJurisdictions.length }} of {{ allJurisdictions.length }} Indian states/UTs in pilot scope
+      </p>
+    </div>
+
+  </div>
+</div>

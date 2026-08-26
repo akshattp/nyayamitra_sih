@@ -1,0 +1,331 @@
+<div
+  class="min-h-screen text-gray-100 selection:bg-red-500/30 relative overflow-x-clip bg-transparent">
+
+  <!-- Top Header -->
+  <header
+    class="fixed top-0 w-full border-b border-white/10 bg-black/60 backdrop-blur-md px-6 py-4 flex items-center justify-between z-50 text-white transition-all duration-700 ease-in-out transform"
+    [class.-translate-y-full]="!isIntroFinished"
+    [class.translate-y-0]="isIntroFinished">
+    <div class="flex items-center space-x-3">
+      <img src="favicon.ico" alt="NyayaMitra Icon" class="w-11 h-11 rounded-lg shadow-md object-contain" />
+      <div>
+        <div class="flex items-center space-x-2">
+          <span class="font-sans text-xl font-bold tracking-tight">
+            NyayaMitra AI
+          </span>
+          <span
+            class="font-mono text-[9px] px-2 py-0.5 rounded font-bold uppercase tracking-wider bg-red-900/40 text-red-400 border border-red-500/30">
+            COMMERCIAL BENCH
+          </span>
+        </div>
+        <p class="text-[11px] font-mono text-gray-400 hidden sm:block">
+          Assistive Legal Intelligence &amp; Statutory Triage Platform
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-4">
+      <a routerLink="/login"
+        class="inline-flex items-center space-x-1.5 px-5 py-2 rounded-md bg-[var(--primary)] text-white hover:opacity-90 text-sm font-medium transition-opacity shadow-sm">
+        <span>Enter Portal</span>
+        <lucide-icon [img]="ArrowRight" [size]="16"></lucide-icon>
+      </a>
+    </div>
+  </header>
+
+  <!-- Cinematic Opening -->
+  <app-courtroom-sequence (introFinished)="handleIntroFinished($event)"></app-courtroom-sequence>
+
+  <!-- Main Content Area -->
+  <main class="relative pb-24 bg-transparent -mt-[40vh] md:-mt-[70vh] z-20">
+
+    <!-- CORE PLATFORM CAPABILITIES -->
+    <section class="max-w-6xl mx-auto px-6 py-24 relative z-10">
+      <div class="text-center mb-16 scroll-reveal">
+        <h2 class="font-sans text-5xl md:text-6xl font-bold text-metallic mb-4 pb-2 tracking-tight">Core Platform Capabilities</h2>
+        <p class="text-gray-400 max-w-2xl mx-auto text-lg">Purpose-built intelligent infrastructure engineered specifically for the Indian Commercial Courts ecosystem.</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 perspective-grid">
+        
+        <!-- Feature 1 -->
+        <div class="scroll-reveal" style="transition-delay: 50ms;">
+          <div class="animate-float-1 h-full">
+            <div class="h-full p-8 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 shadow-sm hover:border-blue-500/50 hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.25)] transition-all group space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-lg bg-blue-900/30 text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <lucide-icon [img]="CircuitBoard" [size]="24"></lucide-icon>
+                </div>
+                <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-1 bg-blue-900/40 text-blue-400 rounded border border-blue-500/30">AGENTIC PIPELINE</span>
+              </div>
+              <h3 class="font-sans text-xl font-bold text-white">Multi-Agent Case Synthesis</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                Autonomous agents extract undisputed facts from petitions &amp; FIRs, frame contentious legal issues, and draft comprehensive case memos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="scroll-reveal" style="transition-delay: 150ms;">
+          <div class="animate-float-2 h-full">
+            <div class="h-full p-8 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 shadow-sm hover:border-emerald-500/50 hover:shadow-[0_0_30px_-5px_rgba(16,185,129,0.25)] transition-all group space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-lg bg-emerald-900/30 text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <lucide-icon [img]="ShieldCheck" [size]="24"></lucide-icon>
+                </div>
+                <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-1 bg-emerald-900/40 text-emerald-400 rounded border border-emerald-500/30">ZERO-HALLUCINATION</span>
+              </div>
+              <h3 class="font-sans text-xl font-bold text-white">NyayaGuard™ Verification</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                Mathematical AST verification cross-referencing SCC Online, AIR, and Supreme Court gazettes to intercept phantom citations before court filing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="scroll-reveal" style="transition-delay: 250ms;">
+          <div class="animate-float-3 h-full">
+            <div class="h-full p-8 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 shadow-sm hover:border-purple-500/50 hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.25)] transition-all group space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-lg bg-purple-900/30 text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <lucide-icon [img]="MessageSquare" [size]="24"></lucide-icon>
+                </div>
+                <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-1 bg-purple-900/40 text-purple-400 rounded border border-purple-500/30">IN-WORKSPACE AI</span>
+              </div>
+              <h3 class="font-sans text-xl font-bold text-white">Interactive Legal Copilot</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                Real-time conversational assistant grounded in uploaded case documents and Indian Bare Acts for instant Q&amp;A, statutory lookups, and strategy advisory.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="scroll-reveal" style="transition-delay: 350ms;">
+          <div class="animate-float-1 h-full">
+            <div class="h-full p-8 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 shadow-sm hover:border-amber-500/50 hover:shadow-[0_0_30px_-5px_rgba(245,158,11,0.25)] transition-all group space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-lg bg-amber-900/30 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <lucide-icon [img]="ScanEye" [size]="24"></lucide-icon>
+                </div>
+                <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-1 bg-amber-900/40 text-amber-400 rounded border border-amber-500/30">VECTOR SEARCH</span>
+              </div>
+              <h3 class="font-sans text-xl font-bold text-white">Intelligent Document OCR</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                High-accuracy OCR ingestion for scanned petitions, witness testimonies, and charge sheets with semantic chunking and FAISS vector search.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="scroll-reveal" style="transition-delay: 450ms;">
+          <div class="animate-float-2 h-full">
+            <div class="h-full p-8 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 shadow-sm hover:border-cyan-500/50 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.25)] transition-all group space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-lg bg-cyan-900/30 text-cyan-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <lucide-icon [img]="Clock" [size]="24"></lucide-icon>
+                </div>
+                <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-1 bg-cyan-900/40 text-cyan-400 rounded border border-cyan-500/30">GOV &amp; REGISTRY</span>
+              </div>
+              <h3 class="font-sans text-xl font-bold text-white">Judicial Pendency Auditing</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                Pan-jurisdiction pendency auditing, Section 12A mediation tracking, and statutory clocks for Order VIII Rule 1 (120-day written statement limit).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="scroll-reveal" style="transition-delay: 550ms;">
+          <div class="animate-float-3 h-full">
+            <div class="h-full p-8 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 shadow-sm hover:border-rose-500/50 hover:shadow-[0_0_30px_-5px_rgba(244,63,94,0.25)] transition-all group space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-lg bg-rose-900/30 text-rose-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <lucide-icon [img]="Scale" [size]="24"></lucide-icon>
+                </div>
+                <span class="text-[10px] font-mono font-bold tracking-wider px-2 py-1 bg-rose-900/40 text-rose-400 rounded border border-rose-500/30">PRACTICE PORTAL</span>
+              </div>
+              <h3 class="font-sans text-xl font-bold text-white">Law Firm Practice Workspace</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                End-to-end practice management for Senior Counsel &amp; law firms to manage client portfolios, allocate associate lawyers, and track case progress.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+</section>
+
+    <!-- NYAYAGUARD SHOWCASE -->
+    <section class="py-24 px-6 relative z-10 scroll-reveal">
+      <div class="max-w-6xl mx-auto">
+        <div
+          class="bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl p-8 md:p-12 shadow-sm space-y-10 text-white">
+          <div
+            class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+            <div>
+              <div class="flex items-center space-x-3">
+                <div class="p-2 bg-green-900/30 rounded-lg">
+                  <lucide-icon [img]="ShieldCheck" [size]="32" class="text-green-400"></lucide-icon>
+                </div>
+                <h2 class="font-sans text-3xl font-bold text-white">
+                  NyayaGuard™ Verification
+                </h2>
+              </div>
+              <p class="text-sm font-mono text-gray-400 mt-3">
+                Authoritative AST parsing against SCC Online, AIR, and Supreme Court canonical hashes.
+              </p>
+            </div>
+            <div class="flex flex-col items-end space-y-2 font-mono text-xs">
+              <span class="px-3 py-1 bg-green-900/30 text-green-400 font-bold rounded">100%
+                REPRODUCIBLE</span>
+              <span
+                class="px-3 py-1 bg-black/40 border border-white/20 text-gray-300 font-bold rounded">NO
+                FABRICATED BENCHES</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 perspective-grid">
+            <!-- Authentic Example -->
+            <div class="p-6 rounded-xl bg-black/60 border-l-4 border-green-500 shadow-sm space-y-4 backdrop-blur-sm scroll-reveal" style="transition-delay: 100ms;">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-sm font-bold text-green-400 flex items-center">
+                  <lucide-icon [img]="CheckCircle2" [size]="20" class="mr-2"></lucide-icon>
+                  AUTHENTICATED RECORD
+                </span>
+              </div>
+              <p class="font-mono text-sm font-semibold text-white">
+                SCG Contracts (India) Pvt. Ltd. v. K.S. Chamankar Infrastructure (2019) 12 SCC 210
+              </p>
+              <div
+                class="text-sm text-gray-300 leading-relaxed italic bg-white/5 p-4 rounded border border-white/10">
+                "The consequence of forfeiture of right to file the written statement is mandatory on expiry of 120 days
+                from summons service."
+              </div>
+              <div class="text-xs font-mono text-green-400 font-medium flex items-center">
+                <lucide-icon [img]="CheckCircle2" [size]="16" class="mr-1"></lucide-icon>
+                Validated against Order VIII Rule 1 CPC
+              </div>
+            </div>
+
+            <!-- Hallucinated Example -->
+            <div class="p-6 rounded-xl bg-black/60 border-l-4 border-red-500 shadow-sm space-y-4 backdrop-blur-sm scroll-reveal" style="transition-delay: 200ms;">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-sm font-bold text-red-400 flex items-center">
+                  <lucide-icon [img]="ShieldAlert" [size]="20" class="mr-2"></lucide-icon>
+                  INVALID CITATION INTERCEPTED
+                </span>
+              </div>
+              <p class="font-mono text-sm font-semibold text-white">
+                Vanguard Global Corp v. Union of India (2023) 8 SCC 412
+              </p>
+              <div
+                class="text-sm text-red-300 leading-relaxed font-sans bg-red-950/40 p-4 rounded border border-red-500/30">
+                <strong class="text-red-400">Discrepancy:</strong> Phantom citation. No volume exists in SCC 2023. Claimed proposition
+                directly contradicts binding Supreme Court ratio.
+              </div>
+              <div class="text-xs font-mono text-red-400 font-medium flex items-center">
+                <lucide-icon [img]="AlertTriangle" [size]="16" class="mr-1"></lucide-icon>
+                Blocked before entering pleadings
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMAND CENTER PORTALS -->
+    <section class="py-24 px-6 relative z-10 scroll-reveal">
+      <div class="max-w-5xl mx-auto text-center space-y-12">
+        <div class="scroll-reveal">
+          <h2 class="font-sans text-5xl md:text-6xl font-bold text-metallic pb-2 tracking-tight">Choose Your Portal</h2>
+          <p class="text-gray-400 text-lg mt-4 max-w-2xl mx-auto">Select your role to get started with the platform.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Ministry / Government -->
+          <div class="group flex flex-col p-8 rounded-2xl bg-black/60 backdrop-blur-md border-2 border-yellow-500/20 shadow-[0_0_30px_-10px_rgba(234,179,8,0.1)] hover:border-yellow-500/50 hover:shadow-[0_0_40px_-5px_rgba(234,179,8,0.2)] transition-all duration-300 text-left relative overflow-hidden scroll-reveal" style="transition-delay: 100ms;">
+            <!-- Decorative gradient -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-yellow-500/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
+            
+            <div class="relative z-10 space-y-6 flex-1">
+              <div class="flex justify-between items-start">
+                <div class="w-16 h-16 rounded-xl bg-yellow-900/30 text-yellow-500 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-yellow-500/20">
+                  <lucide-icon [img]="Building2" [size]="32"></lucide-icon>
+                </div>
+                <span class="px-3 py-1 bg-yellow-900/40 text-yellow-500 text-xs font-mono font-bold rounded border border-yellow-500/30 uppercase tracking-wider">
+                  GOVERNMENT &amp; REGISTRY
+                </span>
+              </div>
+              
+              <div>
+                <h3 class="font-sans text-3xl font-bold text-white mb-2">Ministry &amp; Judicial Registry</h3>
+                <p class="text-gray-300 leading-relaxed text-sm">
+                  Pan-jurisdiction pendency logs, Order VIII Rule 1 statutory clocks, and automated judicial reports.
+                </p>
+              </div>
+            </div>
+            
+            <div class="mt-8 relative z-10">
+              <a routerLink="/login" class="w-full py-4 rounded-lg bg-yellow-600 hover:bg-yellow-500 text-black font-bold flex items-center justify-center transition-colors shadow-lg">
+                Enter Government Portal <lucide-icon [img]="ArrowRight" [size]="20" class="ml-2 group-hover:translate-x-1 transition-transform"></lucide-icon>
+              </a>
+            </div>
+          </div>
+
+          <!-- Law Firms -->
+          <div class="group flex flex-col p-8 rounded-2xl bg-black/60 backdrop-blur-md border-2 border-red-500/20 shadow-[0_0_30px_-10px_rgba(239,68,68,0.1)] hover:border-red-500/50 hover:shadow-[0_0_40px_-5px_rgba(239,68,68,0.2)] transition-all duration-300 text-left relative overflow-hidden scroll-reveal" style="transition-delay: 200ms;">
+            <!-- Decorative gradient -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-red-500/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
+            
+            <div class="relative z-10 space-y-6 flex-1">
+              <div class="flex justify-between items-start">
+                <div class="w-16 h-16 rounded-xl bg-red-900/30 text-red-500 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-red-500/20">
+                  <lucide-icon [img]="Scale" [size]="32"></lucide-icon>
+                </div>
+                <span class="px-3 py-1 bg-red-900/40 text-red-400 text-xs font-mono font-bold rounded border border-red-500/30 uppercase tracking-wider">
+                  ADVOCATES &amp; LAW FIRMS
+                </span>
+              </div>
+              
+              <div>
+                <h3 class="font-sans text-3xl font-bold text-white mb-2">Law Firms &amp; Counsel Workspace</h3>
+                <p class="text-gray-300 leading-relaxed text-sm">
+                  Multi-agent research pipeline, NyayaGuard™ real-time citation verification, associate workload allocation, and client CRM.
+                </p>
+              </div>
+            </div>
+            
+            <div class="mt-8 relative z-10 space-y-3">
+              <a routerLink="/law-firm/login" class="w-full py-4 rounded-lg bg-[var(--primary)] hover:bg-red-600 text-white font-bold flex items-center justify-center transition-colors shadow-lg">
+                Enter Law Firm Portal <lucide-icon [img]="ArrowRight" [size]="20" class="ml-2 group-hover:translate-x-1 transition-transform"></lucide-icon>
+              </a>
+              <p class="text-center text-xs text-gray-400">
+                New law firm? <a routerLink="/law-firm/register" class="text-red-400 font-semibold hover:opacity-80 transition-opacity">Register your firm here →</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-black/60 backdrop-blur-md px-6 py-10 text-center relative z-10 text-gray-400">
+    <div
+      class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs">
+      <div class="flex items-center space-x-2">
+        <lucide-icon [img]="Scale" [size]="16" class="text-red-500"></lucide-icon>
+        <span class="font-bold text-white">NyayaMitra AI</span>
+        <span>— Indian Commercial Courts Intelligence</span>
+      </div>
+      <div>
+        <span>Order VIII Rule 1 CPC & Commercial Courts Act, 2015 Compliant</span>
+      </div>
+    </div>
+  </footer>
+</div>

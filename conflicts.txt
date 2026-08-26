@@ -1,0 +1,3 @@
+nyayamitra/src/app/gov/analytics/components/AnalyticsContent.tsx
+nyayamitra/src/app/gov/reliability/components/ReliabilityContent.tsx
+nyayamitra/src/app/gov/reliability/page.tsx

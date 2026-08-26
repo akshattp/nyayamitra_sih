@@ -1,0 +1,211 @@
+:host {
+  display: block;
+  width: 100%;
+  position: relative;
+}
+
+.courtroom-scroll-container {
+  height: 500vh;
+  position: relative;
+  background-color: #ff746c;
+  /* light pastel red */
+  width: 100%;
+}
+
+.courtroom-scroll-container.reduced-motion {
+  height: 100vh;
+}
+
+.sticky-viewport {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #ff746c;
+  /* light pastel red */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sequence-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  opacity: 1;
+}
+
+.sequence-canvas.bg-mode {
+  opacity: 0.55;
+}
+
+/* Scroll-synced Kinetic Wording Overlays */
+.overlay-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.scroll-milestone {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -30%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 800px;
+  width: 100%;
+  padding: 0 2rem;
+  z-index: 10;
+}
+
+.scroll-milestone.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+}
+
+.milestone-pill {
+  display: inline-block;
+  padding: 0.35rem 1.1rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  margin-bottom: 0.85rem;
+}
+
+.milestone-title {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.75rem;
+  line-height: 1.1;
+
+  background: linear-gradient(110deg,
+      #cbd5e1 0%,
+      #ffffff 25%,
+      #94a3b8 50%,
+      #ffffff 75%,
+      #cbd5e1 100%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: metallicShine 7s linear infinite;
+
+  /* drop-shadow instead of text-shadow for background-clip compatibility */
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
+}
+
+@keyframes metallicShine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+.milestone-subtitle {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+/* Discreet Loading HUD */
+.hud-loading {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 1rem;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+
+.hud-loading.hud-fade {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.hud-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+  box-shadow: 0 0 10px #3b82f6;
+  animation: pulseGlow 1.5s infinite ease-in-out;
+}
+
+.hud-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .courtroom-scroll-container {
+    height: 400vh;
+  }
+
+  .hud-loading {
+    bottom: 1.25rem;
+    left: 1.25rem;
+    padding: 0.4rem 0.8rem;
+  }
+}

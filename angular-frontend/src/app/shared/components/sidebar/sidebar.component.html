@@ -1,0 +1,70 @@
+<aside
+  class="fixed top-0 left-0 h-screen sidebar-transition z-40 flex flex-col bg-transparent"
+  [style.width]="collapsed ? '64px' : '256px'"
+>
+  <!-- Logo -->
+  <div class="flex items-center h-20 px-6 shrink-0 mt-2">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 bg-[var(--primary)] rounded-full flex items-center justify-center text-white font-bold shadow-sm"><lucide-icon [img]="icons.Shield" [size]="20"></lucide-icon></div>
+      <span *ngIf="!collapsed" class="font-bold text-xl text-foreground truncate tracking-tight">
+        NyayaMitra
+      </span>
+    </div>
+  </div>
+
+  <!-- NyayaGuard badge -->
+  <div *ngIf="!collapsed" class="mx-3 mt-3 px-3 py-2 rounded-lg flex items-center gap-2"
+    style="background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.15);">
+    <lucide-icon [img]="icons.Shield" [size]="12" class="text-success shrink-0"></lucide-icon>
+    <span class="text-2xs font-semibold text-success tracking-wide">NYAYAGUARD ACTIVE</span>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 overflow-y-auto scrollbar-thin py-3 px-2">
+    <div *ngFor="let group of navGroups" class="mb-4">
+      <p *ngIf="!collapsed" class="text-2xs font-semibold text-muted-foreground uppercase tracking-widest px-2 mb-1">
+        {{ group.label }}
+      </p>
+      
+      <a *ngFor="let item of group.items"
+        [routerLink]="item.href"
+        [title]="collapsed ? item.label : ''"
+        class="flex items-center gap-3 px-3 py-3 rounded-2xl group transition-all duration-200 mb-1"
+        [ngClass]="activePath.includes(item.href) ? 'bg-white text-foreground shadow-[0_2px_10px_rgb(0,0,0,0.06)] font-semibold' : 'text-muted-foreground hover:bg-black/5 hover:text-foreground font-medium'"
+      >
+        <lucide-icon [img]="item.icon" [size]="18" class="shrink-0"></lucide-icon>
+        <ng-container *ngIf="!collapsed">
+          <span class="text-sm font-medium flex-1 truncate">{{ item.label }}</span>
+          <span *ngIf="item.badge" class="badge badge-info text-2xs px-1.5 py-0.5">{{ item.badge }}</span>
+        </ng-container>
+      </a>
+    </div>
+  </nav>
+
+  <!-- User profile -->
+  <div class="shrink-0 p-3 border-t border-white/5">
+    <div class="flex items-center gap-3" [class.justify-center]="collapsed">
+      <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-xs font-bold shrink-0">
+        {{ initials() }}
+      </div>
+      <div *ngIf="!collapsed" class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-foreground truncate">{{ displayName() }}</p>
+        <p class="text-2xs text-muted-foreground truncate">{{ role() }}</p>
+      </div>
+      <button *ngIf="!collapsed" (click)="handleLogout()" class="text-muted-foreground hover:text-error transition-colors" title="Sign out">
+        <lucide-icon [img]="icons.LogOut" [size]="15"></lucide-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Collapse toggle -->
+  <button
+    (click)="toggleCollapse.emit()"
+    class="absolute -right-3 top-20 w-6 h-6 rounded-full flex items-center justify-center transition-all hover:scale-110"
+    style="background: rgba(15,30,53,1); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8;"
+    [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+  >
+    <lucide-icon *ngIf="collapsed" [img]="icons.ChevronRight" [size]="12"></lucide-icon>
+    <lucide-icon *ngIf="!collapsed" [img]="icons.ChevronLeft" [size]="12"></lucide-icon>
+  </button>
+</aside>

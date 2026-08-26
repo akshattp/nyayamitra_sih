@@ -1,0 +1,707 @@
+<div class="flex flex-col h-full">
+  <!-- Tab bar -->
+  <div class="flex items-center gap-0.5 px-6 overflow-x-auto scrollbar-thin shrink-0"
+    style="border-bottom: 1px solid var(--border)" role="tablist">
+    <button *ngFor="let tab of tabs" role="tab" [attr.aria-selected]="activeTab === tab.id"
+      (click)="tabChange.emit(tab.id)"
+      class="flex items-center gap-1.5 px-4 py-3.5 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-150 tab-transition"
+      [ngClass]="activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground hover:border-white/20'">
+      {{ tab.label }}
+      <span *ngIf="tab.badge" class="badge text-2xs px-1.5 py-0.5"
+        [ngClass]="activeTab === tab.id ? 'badge-info' : 'badge-neutral'">
+        {{ tab.badge }}
+      </span>
+    </button>
+  </div>
+
+  <!-- Tab content -->
+  <div class="flex-1 overflow-y-auto scrollbar-thin p-6 animate-fade-in">
+    <!-- Render the active tab content dynamically based on activeTab -->
+    <!-- For now just showing a placeholder since tabs are modular components -->
+    <div *ngIf="activeTab === 'overview'">
+      <div class="space-y-6 max-w-screen-xl">
+        <!-- Top grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Case metadata card -->
+          <div class="lg:col-span-2 bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+            <h3 class="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+              <lucide-icon [img]="icons.FileText" [size]="15" class="text-primary"></lucide-icon>
+              Case Information
+            </h3>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Case Number</p>
+                <p class="text-sm text-foreground font-medium font-mono">{{ caseData?.title || 'Unknown Citation' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Filing Date</p>
+                <p class="text-sm text-foreground font-medium">{{ caseData?.important_dates?.filing_date || 'Not
+                  available' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Client</p>
+                <p class="text-sm text-foreground font-medium">{{ caseData?.parties?.[0]?.name || 'Not available' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Client Contact</p>
+                <p class="text-sm text-foreground font-medium font-mono">Not available</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Opposing Party</p>
+                <p class="text-sm text-foreground font-medium">{{ caseData?.parties?.[1]?.name || 'Not available' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Court</p>
+                <p class="text-sm text-foreground font-medium">{{ caseData?.court || 'Not available' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Presiding Judge</p>
+                <p class="text-sm text-foreground font-medium">{{ caseData?.judge || 'Not available' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-muted-foreground mb-0.5">Next Hearing</p>
+                <p class="text-sm text-foreground font-medium">{{ caseData?.important_dates?.next_hearing || 'Not
+                  available' }}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-white/5">
+              <p class="text-xs text-muted-foreground mb-2">Sections Invoked</p>
+              <div class="flex flex-wrap gap-2">
+                <span *ngFor="let s of (caseData?.statutes || [])" class="tag">{{ s.act }} {{ s.section }}</span>
+                <span *ngIf="!caseData?.statutes?.length" class="tag">Not available yet</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- NyayaGuard panel -->
+          <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-foreground flex items-center gap-2">
+                <lucide-icon [img]="icons.Shield" [size]="15" class="text-success"></lucide-icon>
+                NyayaGuard™
+              </h3>
+              <span
+                class="badge badge-sm badge-warning text-warning bg-warning/10 border-warning/20">PARTIALLY_VERIFIED</span>
+            </div>
+
+            <div class="space-y-3">
+              <div *ngFor="let stage of nyayaGuardSummary" class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-2xs font-bold shrink-0"
+                  [ngClass]="stage.status === 'pass' ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'">
+                  {{ stage.stage }}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-medium text-foreground">{{ stage.label }}</p>
+                </div>
+                <span class="text-xs font-mono font-semibold"
+                  [ngClass]="stage.status === 'pass' ? 'text-success' : 'text-warning'">
+                  {{ stage.count }}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-white/5">
+              <p class="text-xs text-muted-foreground mb-1">Overall Score</p>
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width: 73%"></div>
+                </div>
+                <span class="text-xs font-bold text-warning tabular-nums">73%</span>
+              </div>
+              <p class="text-xs text-muted-foreground mt-1.5">
+                3 citations need source claim review
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Facts -->
+        <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+          <h3 class="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+            <lucide-icon [img]="icons.Tag" [size]="15" class="text-accent"></lucide-icon>
+            Key Facts Extracted
+            <span class="badge badge-cyan text-2xs ml-1">{{ (caseData?.extracted_facts || caseData?.facts || []).length
+              || 0 }} facts</span>
+          </h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+            <div *ngFor="let fact of (caseData?.extracted_facts || caseData?.facts || []); let i = index"
+              class="flex items-start gap-2.5 p-3 rounded-lg"
+              style="background: var(--muted); border: 1px solid var(--border)">
+              <span class="w-5 h-5 rounded flex items-center justify-center text-2xs font-bold shrink-0 mt-0.5"
+                style="background: var(--primary-light); color: var(--primary); opacity: 0.9">
+                {{ i + 1 }}
+              </span>
+              <p class="text-sm text-muted-foreground leading-relaxed">{{ fact }}</p>
+            </div>
+            <div *ngIf="!(caseData?.extracted_facts?.length || caseData?.facts?.length)"
+              class="text-sm text-muted-foreground p-3">Processing facts...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'facts'">
+      <div class="max-w-screen-xl space-y-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-semibold text-foreground">Extracted Facts</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">AI-extracted from uploaded case documents — review for
+              accuracy</p>
+          </div>
+          <span class="badge badge-info">{{ (caseData?.extracted_facts || caseData?.facts || []).length }} facts
+            identified</span>
+        </div>
+
+        <div *ngIf="!(caseData?.extracted_facts?.length || caseData?.facts?.length)"
+          class="text-sm text-muted-foreground p-6">No facts extracted yet.</div>
+
+        <div *ngIf="(caseData?.extracted_facts?.length || caseData?.facts?.length)"
+          class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div *ngFor="let factStr of (caseData?.extracted_facts || caseData?.facts || []); let i = index"
+            class="bg-white p-4 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-colors">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-primary/10">
+                <lucide-icon [img]="icons.Tag" [size]="15" class="text-primary"></lucide-icon>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  <span class="tag text-2xs">Fact {{ i + 1 }}</span>
+                </div>
+                <p class="text-sm text-foreground overflow-hidden leading-relaxed mb-3">{{ factStr }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'issues'">
+      <div class="max-w-screen-xl space-y-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-semibold text-foreground">Legal Issues Identified</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Issues extracted and classified by AI — verify completeness
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <span class="badge badge-info">{{ (caseData?.issues || []).length }} issues found</span>
+          </div>
+        </div>
+
+        <div *ngIf="!caseData?.issues?.length" class="text-sm text-muted-foreground p-6">No issues extracted yet. Please
+          run Phase 2 research.</div>
+
+        <div *ngIf="caseData?.issues?.length" class="space-y-4">
+          <div *ngFor="let issue of caseData?.issues; let idx = index" class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+            <div class="flex items-start justify-between gap-4 mb-3">
+              <div class="flex items-start gap-3 flex-1 min-w-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-bold text-xs"
+                  style="background: var(--primary-light); color: var(--primary); border: 1px solid var(--border)">
+                  I-{{ idx + 1 }}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                    <span class="badge badge-warning">Confidence: {{ ((issue.confidence || 0) * 100) | number:'1.0-0'
+                      }}%</span>
+                    <span *ngIf="issue.category" class="tag text-2xs">{{ issue.category }}</span>
+                  </div>
+                  <h4 class="text-sm font-semibold text-foreground leading-snug">{{ issue.issue || issue.question }}
+                  </h4>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm text-muted-foreground leading-relaxed mb-4 ml-11">{{ issue.description }}</p>
+
+            <div class="ml-11 grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div *ngIf="issue.supporting_evidence?.length">
+                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Supporting Evidence
+                </p>
+                <div class="flex flex-col gap-1.5">
+                  <span *ngFor="let s of issue.supporting_evidence"
+                    class="text-xs text-muted-foreground truncate flex items-center gap-2">
+                    <lucide-icon [img]="icons.CheckCircle2" [size]="12" class="text-primary"></lucide-icon> {{ s }}
+                  </span>
+                </div>
+              </div>
+              <div *ngIf="issue.source_page">
+                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Source Page</p>
+                <p class="text-xs text-muted-foreground">Page {{ issue.source_page }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'laws'">
+      <div class="max-w-screen-xl space-y-3">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-semibold text-foreground">Applicable Statutes</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Identified across IPC, CrPC, and Indian Evidence Act</p>
+          </div>
+          <div class="flex gap-2">
+            <span class="badge badge-success">{{ (caseData?.statutes || caseData?.laws_applied || []).length }}
+              Identified</span>
+          </div>
+        </div>
+
+        <div *ngIf="!(caseData?.statutes?.length || caseData?.laws_applied?.length)"
+          class="text-sm text-muted-foreground p-6">No statutes extracted yet. Please run Phase 2 research.</div>
+
+        <div *ngFor="let statute of (caseData?.statutes || caseData?.laws_applied || []); let i = index"
+          class="bg-white p-4 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-colors">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <div class="px-2.5 py-1.5 rounded-lg shrink-0 text-xs font-bold font-mono"
+                style="background: var(--primary-light); color: var(--primary); border: 1px solid var(--border)">
+                {{ statute.section || 'S-' + (i + 1) }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <h4 class="text-sm font-semibold text-foreground">{{ statute.description }}</h4>
+                  <span class="badge badge-info">Confidence: {{ (statute.confidence || 0) * 100 | number:'1.0-0'
+                    }}%</span>
+                  <lucide-icon *ngIf="(statute.confidence || 0) >= 0.8" [img]="icons.CheckCircle2" [size]="13"
+                    class="text-success"></lucide-icon>
+                  <lucide-icon *ngIf="(statute.confidence || 0) < 0.8" [img]="icons.AlertCircle" [size]="13"
+                    class="text-warning"></lucide-icon>
+                </div>
+                <p class="text-xs text-muted-foreground mb-2 font-medium">{{ statute.act }}</p>
+
+                <div class="rounded-lg p-3"
+                  style="background: rgba(37,99,235,0.05); border: 1px solid rgba(37,99,235,0.1)">
+                  <p class="text-xs font-semibold text-primary mb-1">Relevance to Case</p>
+                  <p class="text-xs text-muted-foreground leading-relaxed">{{ statute.relevance }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'precedents'">
+      <div class="max-w-screen-xl space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
+          <div>
+            <h3 class="text-sm font-semibold text-foreground">Case Precedents</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">{{ caseData?.precedents?.length || 0 }} precedents
+              identified — sorted by relevance</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div *ngIf="!caseData?.precedents?.length" class="text-sm text-muted-foreground p-6 bg-white rounded-[1.5rem] shadow-sm border border-black/5">No precedents
+            available. Depending on filters or case status...</div>
+
+          <div *ngFor="let prec of caseData?.precedents" class="bg-white p-4 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-colors">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start gap-3 mb-2">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap mb-1">
+                      <span class="font-mono text-xs font-bold text-primary">{{ prec.citation }}</span>
+                      <span class="badge badge-sm"
+                        [ngClass]="prec.nyayaguard_verified ? 'badge-success text-success bg-success/10 border-success/20' : 'badge-error text-error bg-error/10 border-error/20'">
+                        {{ prec.nyayaguard_verified ? 'VERIFIED' : 'UNVERIFIED' }}
+                      </span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                        [ngClass]="prec.relation_type === 'supporting' ? 'bg-success/10 text-success' : prec.relation_type === 'distinguishing' ? 'bg-primary/10 text-primary' : 'bg-warning/10 text-warning'">
+                        {{ prec.relation_type || 'supporting' }}
+                      </span>
+                    </div>
+                    <h4 class="text-sm font-semibold text-foreground">
+                      <a [href]="prec.source_url || 'https://www.google.com/search?q=' + encodeSearch(prec.case_name, prec.citation)"
+                        target="_blank" rel="noopener noreferrer"
+                        class="hover:underline hover:text-primary transition-colors cursor-pointer">
+                        {{ prec.case_name }}
+                      </a>
+                    </h4>
+                    <div class="flex items-center gap-3 mt-1 flex-wrap">
+                      <span class="text-xs text-muted-foreground">{{ prec.court }}</span>
+                      <span class="text-xs text-muted-foreground">•</span>
+                      <span class="text-xs text-muted-foreground">{{ prec.year }}</span>
+                    </div>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <div class="text-xs text-muted-foreground mb-0.5">Relevance</div>
+                    <div class="text-xl font-bold tabular-nums"
+                      [ngClass]="((prec.relevance_score || 0) * 100) >= 90 ? 'text-success' : ((prec.relevance_score || 0) * 100) >= 75 ? 'text-primary' : ((prec.relevance_score || 0) * 100) >= 60 ? 'text-warning' : 'text-muted-foreground'">
+                      {{ (prec.relevance_score || 0) * 100 | number:'1.0-0' }}%
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-lg p-3 mb-3" style="background: var(--muted); border: 1px solid var(--border)">
+                  <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Legal Principle
+                  </p>
+                  <p class="text-sm text-foreground leading-relaxed">{{ prec.principle }}</p>
+                </div>
+
+                <div class="rounded-lg p-3 mb-3 relative overflow-hidden"
+                  style="background: rgba(37,99,235,0.05); border: 1px solid rgba(37,99,235,0.1)">
+                  <div *ngIf="prec.nyayaguard_verified" class="absolute top-0 right-0 w-1 bg-success h-full"></div>
+                  <p class="text-xs font-semibold text-primary uppercase tracking-wide mb-1 mt-1">Evidence (Extracted
+                    Paragraph)</p>
+                  <p class="text-xs text-muted-foreground leading-relaxed italic border-l-2 border-white/10 pl-2">
+                    "{{ prec.evidence || prec.principle }}"
+                  </p>
+                  <p class="text-xs font-semibold text-primary uppercase tracking-wide mb-1 mt-3">Why This Matters</p>
+                  <p class="text-xs text-muted-foreground leading-relaxed">{{ prec.applicability }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'research-trail'">
+      <div class="max-w-3xl">
+        <div class="mb-5">
+          <h3 class="text-sm font-semibold text-foreground">Research Pipeline Trail</h3>
+          <p class="text-xs text-muted-foreground mt-0.5">Complete audit log of AI research execution ({{
+            caseData?.research_trail?.length || 0 }} events)</p>
+        </div>
+        <div class="relative">
+          <div class="absolute left-5 top-0 bottom-0 w-px" style="background: var(--muted)"></div>
+          <div class="space-y-4">
+            <div *ngIf="!caseData?.research_trail?.length" class="text-sm text-muted-foreground p-6 bg-white rounded-[1.5rem] shadow-sm border border-black/5">No
+              research trail available. Please initiate research.</div>
+            <div *ngFor="let event of (caseData?.research_trail || [])" class="flex items-start gap-4 relative">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 z-10"
+                style="background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.3)">
+                <lucide-icon [img]="icons.Cpu" [size]="16" class="text-primary"></lucide-icon>
+              </div>
+              <div class="flex-1 bg-white p-4 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 min-w-0">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-sm font-semibold text-foreground">{{ event?.step }}</h4>
+                    <lucide-icon [img]="icons.CheckCircle2" [size]="13" class="text-success"></lucide-icon>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <div class="text-xs font-mono text-muted-foreground">{{ event?.timestamp | date:'shortTime' }}</div>
+                  </div>
+                </div>
+                <p class="text-xs text-muted-foreground leading-relaxed">{{ event?.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'citations'">
+      <div class="max-w-screen-xl space-y-4">
+        <!-- Summary bar -->
+        <div class="grid grid-cols-3 gap-3">
+          <button (click)="citationFilter = citationFilter === 'VERIFIED' ? 'all' : 'VERIFIED'"
+            class="bg-white p-4 text-left rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-all" [class.ring-1]="citationFilter === 'VERIFIED'"
+            [class.ring-primary]="citationFilter === 'VERIFIED'">
+            <div class="text-2xl font-bold tabular-nums mb-1 text-success">{{ citationStats.VERIFIED }}</div>
+            <div class="text-xs text-muted-foreground">Fully Verified</div>
+          </button>
+          <button (click)="citationFilter = citationFilter === 'PARTIALLY_VERIFIED' ? 'all' : 'PARTIALLY_VERIFIED'"
+            class="bg-white p-4 text-left rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-all"
+            [class.ring-1]="citationFilter === 'PARTIALLY_VERIFIED'"
+            [class.ring-primary]="citationFilter === 'PARTIALLY_VERIFIED'">
+            <div class="text-2xl font-bold tabular-nums mb-1 text-warning">{{ citationStats.PARTIALLY_VERIFIED }}</div>
+            <div class="text-xs text-muted-foreground">Partially Verified</div>
+          </button>
+          <button (click)="citationFilter = citationFilter === 'UNVERIFIED' ? 'all' : 'UNVERIFIED'"
+            class="bg-white p-4 text-left rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 hover:bg-black/5 transition-all" [class.ring-1]="citationFilter === 'UNVERIFIED'"
+            [class.ring-primary]="citationFilter === 'UNVERIFIED'">
+            <div class="text-2xl font-bold tabular-nums mb-1 text-error">{{ citationStats.UNVERIFIED }}</div>
+            <div class="text-xs text-muted-foreground">Unverified</div>
+          </button>
+        </div>
+
+        <!-- Filter + header -->
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-muted-foreground">
+            Showing {{ filteredCitations.length }} of {{ caseData?.citations?.length || 0 }} citations
+          </p>
+          <div class="flex items-center gap-2">
+            <button class="btn-ghost text-xs py-1.5 px-3 flex items-center gap-1.5">
+              <lucide-icon [img]="icons.RefreshCw" [size]="12"></lucide-icon>
+              Re-verify All
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="!caseData?.citations?.length" class="text-sm text-muted-foreground p-6 bg-white rounded-[1.5rem] shadow-sm border border-black/5">No citations
+          extracted yet. Please run Phase 2 research.</div>
+
+        <div class="space-y-2">
+          <div *ngFor="let cit of filteredCitations; let i = index" class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 overflow-hidden hover:bg-black/5 transition-colors">
+            <button class="w-full flex items-start gap-4 p-4 text-left"
+              (click)="toggleCitation(cit.citation_id || 'cit-' + i)">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="font-mono text-xs font-bold text-primary">{{ cit.citation || 'N/A' }}</span>
+                  <span class="badge badge-sm" [ngClass]="getBadgeClass(cit.verification_status || cit.status)">
+                    {{ getBadgeText(cit.verification_status || cit.status) }}
+                  </span>
+                </div>
+                <p class="text-sm font-medium text-foreground truncate">{{ cit.case_name || cit.matched_case_name ||
+                  'Unknown Case Name' }}</p>
+                <p class="text-xs text-muted-foreground mt-0.5 truncate">{{ cit.rejection_reason || cit.text_reference
+                  || 'Awaiting full verification notes.' }}</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1">
+                  <ng-container *ngFor="let val of getStageIndicatorValues(cit)">
+                    <lucide-icon *ngIf="val === true" [img]="icons.CheckCircle2" [size]="14"
+                      class="text-success"></lucide-icon>
+                    <lucide-icon *ngIf="val === false" [img]="icons.XCircle" [size]="14"
+                      class="text-error"></lucide-icon>
+                    <lucide-icon *ngIf="val === null" [img]="icons.Clock" [size]="14"
+                      class="text-muted-foreground opacity-40"></lucide-icon>
+                  </ng-container>
+                </div>
+                <div class="transition-transform duration-200"
+                  [class.rotate-180]="expandedCitationId === (cit.citation_id || 'cit-' + i)">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                      stroke-linejoin="round" class="text-muted-foreground" />
+                  </svg>
+                </div>
+              </div>
+            </button>
+
+            <div *ngIf="expandedCitationId === (cit.citation_id || 'cit-' + i)"
+              class="px-4 pb-4 border-t border-white/5 pt-4 animate-fade-in">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
+                <ng-container *ngFor="let val of getStageIndicatorValues(cit); let idx = index">
+                  <div class="rounded-lg p-3 flex items-center gap-2"
+                    [style.background]="val === true ? 'rgba(74,222,128,0.06)' : val === false ? 'rgba(248,113,113,0.06)' : 'rgba(255,255,255,0.02)'"
+                    [style.border]="'1px solid ' + (val === true ? 'rgba(74,222,128,0.15)' : val === false ? 'rgba(248,113,113,0.15)' : 'rgba(255,255,255,0.05)')">
+                    <lucide-icon *ngIf="val === true" [img]="icons.CheckCircle2" [size]="14"
+                      class="text-success"></lucide-icon>
+                    <lucide-icon *ngIf="val === false" [img]="icons.XCircle" [size]="14"
+                      class="text-error"></lucide-icon>
+                    <lucide-icon *ngIf="val === null" [img]="icons.Clock" [size]="14"
+                      class="text-muted-foreground opacity-40"></lucide-icon>
+                    <div>
+                      <div class="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">
+                        Stage {{ idx + 1 }}
+                      </div>
+                      <div class="text-xs font-medium text-foreground">
+                        {{ idx === 0 ? 'Format Valid' : idx === 1 ? 'Source in KB' : idx === 2 ? 'Year Matches' : 'Claim
+                        Supported' }}
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+
+              <!-- Notes -->
+              <div class="rounded-lg p-3"
+                [style.background]="(cit.verification_status || cit.status) === 'VERIFIED' ? 'rgba(74,222,128,0.04)' : (cit.verification_status || cit.status) === 'UNVERIFIED' ? 'rgba(248,113,113,0.04)' : 'rgba(245,158,11,0.04)'"
+                [style.border]="'1px solid ' + ((cit.verification_status || cit.status) === 'VERIFIED' ? 'rgba(74,222,128,0.1)' : (cit.verification_status || cit.status) === 'UNVERIFIED' ? 'rgba(248,113,113,0.1)' : 'rgba(245,158,11,0.1)')">
+                <div class="flex items-start gap-2">
+                  <lucide-icon [img]="icons.AlertCircle" [size]="13"
+                    [class]="(cit.verification_status || cit.status) === 'VERIFIED' ? 'text-success mt-0.5' : (cit.verification_status || cit.status) === 'UNVERIFIED' ? 'text-error mt-0.5' : 'text-warning mt-0.5'"></lucide-icon>
+                  <div>
+                    <p class="text-xs font-semibold text-foreground mb-0.5">NyayaGuard Notes</p>
+                    <p class="text-xs text-muted-foreground leading-relaxed">{{ cit.notes }}</p>
+                    <p *ngIf="cit.verifiedAt || cit.verified_at"
+                      class="text-[10px] text-muted-foreground mt-1.5 font-mono">
+                      Verified: {{ cit.verifiedAt || cit.verified_at | date:'short' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Tab -->
+  <div *ngIf="activeTab === 'report'">
+    <div class="max-w-3xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-foreground">Legal Research Report</h3>
+          <p class="text-xs text-muted-foreground mt-0.5">Generate a court-ready research report for Sharma v. State of
+            Maharashtra</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5">
+        <h4 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">Report Contents</h4>
+        <div class="space-y-2.5">
+          <div *ngFor="let section of reportSections; let i = index" class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+              style="background: rgba(37,99,235,0.1)">
+              <lucide-icon [img]="section.icon" [size]="13" class="text-primary"></lucide-icon>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm text-foreground font-medium">{{ section.title }}</p>
+                <span class="text-xs"
+                  [ngClass]="section.status === 'ready' ? 'text-success' : section.status === 'partial' ? 'text-warning' : 'text-muted-foreground'">
+                  <lucide-icon *ngIf="section.status === 'ready'" [img]="icons.CheckCircle2" [size]="12"
+                    class="inline mr-1"></lucide-icon>
+                  <lucide-icon *ngIf="section.status === 'partial'" [img]="icons.AlertTriangle" [size]="12"
+                    class="inline mr-1"></lucide-icon>
+                  {{ section.items }}
+                </span>
+              </div>
+              <div class="h-px bg-white/5 mt-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="getUnverifiedCitations().length > 0" class="rounded-xl p-4 flex items-start gap-3"
+        style="background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.15)">
+        <lucide-icon [img]="icons.AlertTriangle" [size]="15" class="text-warning shrink-0 mt-0.5"></lucide-icon>
+        <div>
+          <p class="text-sm font-semibold text-warning">{{ getUnverifiedCitations().length }} Citations Require Review
+            Before Export</p>
+          <p class="text-xs text-muted-foreground mt-1">
+            Citations have failed NyayaGuard stage checks. Review and correct before generating a court submission
+            report.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button (click)="handleGenerateReport()" [disabled]="generatingReport" class="btn-primary py-3 px-6">
+          <ng-container *ngIf="generatingReport">
+            <lucide-icon [img]="icons.Loader2" [size]="15" class="animate-spin"></lucide-icon>
+            Generating Report...
+          </ng-container>
+          <ng-container *ngIf="!generatingReport">
+            <lucide-icon [img]="icons.FileText" [size]="15"></lucide-icon>
+            Generate Research Report
+          </ng-container>
+        </button>
+
+        <button (click)="downloadPdf()" [disabled]="!caseData?.report" class="btn-ghost py-3 px-4">
+          <lucide-icon [img]="icons.Download" [size]="15"></lucide-icon>
+          Download PDF
+        </button>
+      </div>
+
+      <div *ngIf="caseData?.report?.sections" class="bg-white p-6 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 mt-6 max-h-[600px] overflow-y-auto scrollbar-thin">
+        <h2 class="text-xl font-bold mb-4">{{ caseData.report.title }}</h2>
+
+        <div *ngFor="let section of caseData.report.sections; let idx = index" class="mb-6">
+          <h3 class="text-md font-semibold text-primary mb-2">{{ section.title }}</h3>
+          <div class="text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">
+            {{ section.content }}
+          </div>
+        </div>
+        <div class="mt-8 pt-4 border-t border-white/10">
+          <p class="text-xs text-muted-foreground italic">{{ caseData.report.disclaimer }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="!caseData?.report?.sections" class="mt-4">
+        <p class="text-xs text-muted-foreground">
+          Report generation uses the current research state. Run the full pipeline to completion before generating a
+          final submission report.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Import Tab -->
+  <div *ngIf="activeTab === 'knowledge-import'">
+    <div class="max-w-3xl space-y-5">
+      <div>
+        <h3 class="text-sm font-semibold text-foreground">Knowledge Import</h3>
+        <p class="text-xs text-muted-foreground mt-0.5">
+          Upload case documents for local processing. Files are stored in IndexedDB and never uploaded to any server.
+        </p>
+      </div>
+
+      <div class="rounded-xl p-3 flex items-center gap-3"
+        style="background: rgba(74,222,128,0.05); border: 1px solid rgba(74,222,128,0.12)">
+        <lucide-icon [img]="icons.Database" [size]="14" class="text-success shrink-0"></lucide-icon>
+        <p class="text-xs text-success">
+          Documents are uploaded to the NyayaMitra knowledge base and indexed for AI-assisted research.
+        </p>
+      </div>
+
+      <div (dragenter)="handleDrag($event, true)" (dragleave)="handleDrag($event, false)"
+        (dragover)="handleDrag($event, true)" (drop)="handleDrop($event)"
+        class="rounded-xl border-2 border-dashed p-10 text-center transition-all duration-200"
+        [ngClass]="dragActive ? 'border-primary bg-primary/5' : 'border-white/10 hover:border-white/20 hover:bg-white/[0.02]'">
+        <lucide-icon [img]="icons.Upload" [size]="32" class="mx-auto mb-3" [class.text-primary]="dragActive"
+          [class.text-muted-foreground]="!dragActive"></lucide-icon>
+        <p class="text-sm font-semibold text-foreground mb-1">
+          {{ dragActive ? 'Drop files here' : 'Drag & drop case documents' }}
+        </p>
+        <p class="text-xs text-muted-foreground mb-4">
+          PDF, DOCX, TXT — maximum 25 MB per file
+        </p>
+        <label class="btn-primary text-sm cursor-pointer">
+          <lucide-icon [img]="icons.FileText" [size]="14"></lucide-icon>
+          Browse Files
+          <input type="file" multiple accept=".pdf,.docx,.txt" class="hidden" (change)="handleFileInput($event)" />
+        </label>
+      </div>
+
+      <div *ngIf="uploadedFiles.length > 0" class="space-y-2">
+        <h4 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Upload Queue</h4>
+        <div *ngFor="let file of uploadedFiles" class="bg-white p-3 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 flex items-center gap-3">
+          <lucide-icon [img]="icons.FileText" [size]="16" class="text-primary shrink-0"></lucide-icon>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm text-foreground truncate font-medium">{{ file.name }}</span>
+              <span class="text-xs text-muted-foreground font-mono shrink-0 ml-2">{{ file.size }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" [style.width]="file.progress + '%'"
+                  [style.background]="file.status === 'done' ? 'var(--success)' : file.status === 'error' ? 'var(--error)' : 'linear-gradient(90deg, var(--primary), var(--accent))'">
+                </div>
+              </div>
+              <span class="text-xs text-muted-foreground font-mono shrink-0 tabular-nums w-8">
+                {{ file.progress }}%
+              </span>
+            </div>
+            <p class="text-xs text-muted-foreground mt-0.5 capitalize">
+              {{ file.status === 'uploading' ? 'Uploading to knowledge base...' : file.status === 'processing' ?
+              'Indexing document...' : file.status === 'done' ? '✓ Ingested into knowledge base' : file.error }}
+            </p>
+          </div>
+          <button *ngIf="file.status === 'done' || file.status === 'error'" (click)="removeFile(file.id)"
+            class="text-muted-foreground hover:text-foreground transition-colors shrink-0">
+            <lucide-icon [img]="icons.X" [size]="14"></lucide-icon>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+          Existing Case Documents ({{ existingDocs.length }})
+        </h4>
+        <div class="space-y-2">
+          <div *ngFor="let doc of existingDocs" class="bg-white p-3 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+              style="background: rgba(37,99,235,0.1)">
+              <lucide-icon [img]="icons.FileText" [size]="14" class="text-primary"></lucide-icon>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-foreground truncate">{{ doc.name }}</p>
+              <p class="text-xs text-muted-foreground">
+                {{ doc.type }} • {{ doc.size }} • {{ doc.chunks }} chunks • Imported {{ doc.uploadedAt }}
+              </p>
+            </div>
+            <lucide-icon [img]="icons.CheckCircle2" [size]="15" class="text-success shrink-0"></lucide-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

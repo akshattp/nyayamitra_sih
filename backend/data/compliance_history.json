@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-08-24",
+    "timestamp": "2026-08-24T18:24:31.707872+00:00",
+    "compliance_rate": 20.0,
+    "total": 10,
+    "in_breach": 8,
+    "approaching": 0,
+    "on_track": 2,
+    "latency_ms": 228.1
+  },
+  {
+    "date": "2026-08-25",
+    "timestamp": "2026-08-25T19:11:22.962211+00:00",
+    "compliance_rate": 0.0,
+    "total": 10,
+    "in_breach": 8,
+    "approaching": 2,
+    "on_track": 0,
+    "latency_ms": 206.2
+  },
+  {
+    "date": "2026-08-26",
+    "timestamp": "2026-08-26T19:22:36.930160+00:00",
+    "compliance_rate": 0.0,
+    "total": 10,
+    "in_breach": 8,
+    "approaching": 2,
+    "on_track": 0,
+    "latency_ms": 198.9
+  }
+]

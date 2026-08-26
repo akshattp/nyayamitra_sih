@@ -1,0 +1,89 @@
+<header class="sticky top-0 z-30 px-6 py-3 bg-background/95 backdrop-blur-md border-b border-border">
+  <!-- Breadcrumb row -->
+  <div class="flex items-center gap-2 mb-2">
+    <a
+      [routerLink]="getBackRoute()"
+      class="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+    >
+      <lucide-icon [img]="icons.ChevronLeft" [size]="13"></lucide-icon>
+      Cases
+    </a>
+    <span class="text-muted-foreground text-xs">/</span>
+    <span class="text-xs text-foreground font-medium">{{ caseData?.title || caseData?.extracted_facts?.[0] || 'Unknown Case' }}</span>
+    <span class="badge ml-1" [ngClass]="caseData?.status === 'completed' ? 'badge-success' : 'badge-cyan'">
+      {{ caseData?.status === 'completed' ? 'Research Complete' : caseData?.status === 'started' ? 'Under Research' : 'Ready For Research' }}
+    </span>
+  </div>
+
+  <!-- Main header row -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <div
+        class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+        style="background: var(--primary-light); border: 1px solid var(--border)"
+      >
+        <lucide-icon [img]="icons.Scale" [size]="18" class="text-primary"></lucide-icon>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-base font-bold text-foreground truncate">
+          {{ caseData?.title || 'Extracted Case Document' }}
+        </h1>
+        <div class="flex items-center gap-3 mt-0.5 flex-wrap">
+          <div class="flex items-center gap-1 text-xs text-muted-foreground">
+            <span class="badge" [ngClass]="caseData?.case_type === 'Criminal' ? 'badge-error' : 'badge-slate'">
+              {{ caseData?.case_type || 'Unknown Type' }}
+            </span>
+          </div>
+          <div class="flex items-center gap-1 text-xs text-muted-foreground">
+            <lucide-icon [img]="icons.Building2" [size]="11"></lucide-icon>
+            {{ caseData?.court || 'Not available' }}
+          </div>
+          <div class="flex items-center gap-1 text-xs text-muted-foreground">
+            <lucide-icon [img]="icons.User" [size]="11"></lucide-icon>
+            {{ caseData?.parties?.[0]?.name || 'Not available' }}
+          </div>
+          <div class="flex items-center gap-1 text-xs text-muted-foreground">
+            <lucide-icon [img]="icons.Calendar" [size]="11"></lucide-icon>
+            Filed: {{ caseData?.important_dates?.filing_date || 'Not available' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        (click)="startResearch.emit()"
+        [disabled]="isResearching || caseData?.status === 'started'"
+        class="btn-primary text-xs py-2 px-4 gap-2 transition-transform active:scale-95 disabled:opacity-50 flex items-center"
+      >
+        <lucide-icon *ngIf="isResearching || caseData?.status === 'started'" [img]="icons.Loader2" [size]="13" class="animate-spin"></lucide-icon>
+        <span>
+          {{ isResearching || caseData?.status === 'started' ? 'Processing...' : caseData?.status === 'completed' ? 'Re-run Research' : 'Start Research' }}
+        </span>
+      </button>
+
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-semibold border bg-warning/10 text-warning border-warning/20 h-[32px]">
+        PARTIAL
+      </div>
+
+      <button
+        (click)="toggleCopilot.emit()"
+        class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all"
+        [ngClass]="copilotOpen ? 'bg-primary/15 text-primary border border-primary/25' : 'btn-ghost'"
+      >
+        <lucide-icon [img]="icons.Bot" [size]="14"></lucide-icon>
+        Copilot
+      </button>
+      <button (click)="exportAction()" class="btn-secondary text-xs py-2 px-3 hover:bg-[var(--primary)] hover:text-white transition-colors">
+        <lucide-icon [img]="icons.Download" [size]="13"></lucide-icon>
+        Export
+      </button>
+      <button (click)="shareAction()" class="btn-secondary text-xs py-2 px-3 hover:bg-[var(--primary)] hover:text-white transition-colors">
+        <lucide-icon [img]="icons.Share2" [size]="13"></lucide-icon>
+      </button>
+      <button (click)="moreAction()" class="btn-secondary text-xs py-2 px-2.5 hover:bg-[var(--primary)] hover:text-white transition-colors">
+        <lucide-icon [img]="icons.MoreHorizontal" [size]="14"></lucide-icon>
+      </button>
+    </div>
+  </div>
+</header>

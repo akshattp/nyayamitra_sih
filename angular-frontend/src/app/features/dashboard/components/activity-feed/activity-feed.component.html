@@ -1,0 +1,23 @@
+<div class="bg-white p-5 rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 h-full flex flex-col">
+  <div class="px-5 py-4 border-b border-white/5">
+    <h3 class="text-sm font-semibold text-foreground">Research Activity</h3>
+    <p class="text-xs text-muted-foreground mt-0.5">Last 24 hours</p>
+  </div>
+  <div class="flex-1 overflow-y-auto scrollbar-thin divide-y divide-white/[0.04]">
+    <div *ngFor="let act of activities" class="px-5 py-3.5 hover:bg-white/[0.02] transition-colors">
+      <div class="flex items-start gap-3">
+        <div
+          class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+          [style.background]="act.iconBg"
+        >
+          <lucide-icon [img]="act.icon" [size]="13" [class]="act.iconColor"></lucide-icon>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-medium text-foreground leading-snug">{{ act.message }}</p>
+          <p class="text-xs text-muted-foreground mt-0.5 truncate">{{ act.sub }}</p>
+        </div>
+        <span class="text-2xs text-muted-foreground shrink-0 mt-0.5">{{ act.time }}</span>
+      </div>
+    </div>
+  </div>
+</div>

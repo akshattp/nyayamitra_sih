@@ -1,0 +1,243 @@
+<div class="min-h-screen pb-20 bg-grid-pattern">
+  <header
+    class="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between bg-white border-b border-black/5 backdrop-blur-md">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-lg font-bold text-foreground">Compliance & Statutory Deadlines</h1>
+        <span class="badge badge-info text-2xs font-mono">LIVE PRIORITY QUEUE</span>
+      </div>
+      <p class="text-xs text-muted-foreground mt-0.5">
+        Order VIII Rule 1 & Order XV-A CPC Automated Compliance Engine
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+
+      <!-- COURT SELECTOR -->
+      <select [(ngModel)]="selectedCourt" (change)="onCourtChange($event)" [disabled]="loading"
+        class="bg-background border border-border text-xs px-2 py-1.5 rounded-md text-foreground outline-none focus:border-primary transition-colors disabled:opacity-50 min-w-[170px]">
+        <option *ngFor="let c of availableCourts" [value]="c.id">{{ c.name }}</option>
+      </select>
+
+      <button (click)="isRulesModalOpen = true" class="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5"
+        title="Inspect Statutory CPC Rules">
+        <lucide-icon [img]="icons.Scale" [size]="13" class="text-primary"></lucide-icon>
+        <span>Rules Inspector</span>
+      </button>
+
+      <div class="relative">
+        <button (click)="isExportOpen = !isExportOpen" class="bg-white border border-black/10 text-foreground hover:bg-black/5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] text-xs py-1.5 px-3 flex items-center gap-1.5 rounded-lg"
+          title="Export Report">
+          <lucide-icon [img]="icons.Download" [size]="13"></lucide-icon>
+          <span>Export</span>
+          <lucide-icon [img]="icons.ChevronDown" [size]="12" class="opacity-70"></lucide-icon>
+        </button>
+
+        <div *ngIf="isExportOpen"
+          class="absolute right-0 mt-1.5 w-48 rounded-xl bg-card border border-border shadow-xl py-1 z-40 animate-in fade-in zoom-in-95 duration-100">
+          <button (click)="handleExportCSV()"
+            class="w-full px-3.5 py-2 text-left text-xs text-foreground hover:bg-foreground/5 flex items-center gap-2">
+            <lucide-icon [img]="icons.FileSpreadsheet" [size]="14" class="text-emerald-500"></lucide-icon>
+            <span>Download Court CSV</span>
+          </button>
+          <button (click)="handleExportJSON()"
+            class="w-full px-3.5 py-2 text-left text-xs text-foreground hover:bg-foreground/5 flex items-center gap-2">
+            <lucide-icon [img]="icons.FileCode" [size]="14" class="text-cyan-500"></lucide-icon>
+            <span>Export eCourts JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <button (click)="fetchQueue()" [disabled]="loading" class="btn-ghost text-xs py-1.5 px-2.5"
+        title="Refresh Live Queue">
+        <lucide-icon [img]="icons.RefreshCw" [size]="13" [class.animate-spin]="loading"></lucide-icon>
+      </button>
+    </div>
+  </header>
+
+  <div class="px-6 lg:px-8 xl:px-10 py-8 max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      <div class="relative flex-1 max-w-md">
+        <div class="absolute left-3.5 top-0 bottom-0 flex items-center pointer-events-none">
+          <lucide-icon [img]="icons.Search" [size]="15" class="text-muted-foreground"></lucide-icon>
+        </div>
+        <input type="text" placeholder="Search by case title, number, or rule..." [(ngModel)]="searchQuery"
+          style="padding-left: 2.25rem;"
+          class="input-field py-2 text-xs w-full" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-thin">
+          <button (click)="setStatusFilter('ALL')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0"
+            [ngClass]="statusFilter === 'ALL' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-foreground/[0.04] text-muted-foreground hover:text-foreground hover:bg-foreground/[0.08]'">
+            All ({{ counts.all }})
+          </button>
+          <button (click)="setStatusFilter('BREACHED')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5"
+            [ngClass]="statusFilter === 'BREACHED' ? 'bg-error text-white shadow-sm' : 'bg-error/10 text-error hover:bg-error/20 border border-error/20'">
+            <lucide-icon [img]="icons.AlertCircle" [size]="12"></lucide-icon> Breached ({{ counts.breached }})
+          </button>
+          <button (click)="setStatusFilter('APPROACHING')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5"
+            [ngClass]="statusFilter === 'APPROACHING' ? 'bg-warning text-white shadow-sm' : 'bg-warning/10 text-warning hover:bg-warning/20 border border-warning/20'">
+            <lucide-icon [img]="icons.Clock" [size]="12"></lucide-icon> Approaching ({{ counts.approaching }})
+          </button>
+          <button (click)="setStatusFilter('ON_TRACK')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5"
+            [ngClass]="statusFilter === 'ON_TRACK' ? 'bg-success text-white shadow-sm' : 'bg-success/10 text-success hover:bg-success/20 border border-success/20'">
+            <lucide-icon [img]="icons.CheckCircle" [size]="12"></lucide-icon> On Track ({{ counts.onTrack }})
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-foreground/[0.03] border border-border rounded-lg px-2.5 py-1 text-xs">
+          <lucide-icon [img]="icons.ArrowUpDown" [size]="13" class="text-muted-foreground"></lucide-icon>
+          <select [value]="sortBy" (change)="setSortBy($event)"
+            class="bg-transparent text-foreground text-xs font-medium focus:outline-none cursor-pointer pr-1">
+            <option value="URGENCY_DESC">Most Overdue First</option>
+            <option value="URGENCY_ASC">Least Overdue First</option>
+            <option value="DATE_ASC">Due Date (Earliest)</option>
+            <option value="DATE_DESC">Due Date (Latest)</option>
+            <option value="TITLE_ASC">Case Title (A-Z)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority Queue Table -->
+    <div class="bg-white rounded-[1.5rem] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-black/5 overflow-hidden">
+      <div class="p-4 border-b border-border bg-foreground/[0.02] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <lucide-icon [img]="icons.ShieldAlert" [size]="16" class="text-primary"></lucide-icon>
+          <h2 class="text-sm font-bold text-foreground">Rule-Based Priority Queue</h2>
+        </div>
+        <span class="text-2xs text-muted-foreground font-mono">
+          Showing {{ processedData.length }} of {{ data.length }} cases
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table w-full text-sm">
+          <thead>
+            <tr class="border-b border-border bg-foreground/[0.01]">
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">Case
+                Reference</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">Title
+                & Parties</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">Bench
+                / Court</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Statutory Trigger</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">Due
+                Date</th>
+              <th class="py-3 px-4 text-left font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Status</th>
+              <th class="py-3 px-4 text-right font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                Audit</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr *ngIf="loading">
+              <td colspan="7" class="text-center py-12 text-muted-foreground text-xs">Loading compliance queue...</td>
+            </tr>
+            <tr *ngIf="!loading && processedData.length === 0">
+              <td colspan="7" class="text-center py-12 text-muted-foreground text-xs">No cases match the selected search
+                or filter criteria.</td>
+            </tr>
+            <ng-container *ngIf="!loading && processedData.length > 0">
+              <tr *ngFor="let item of processedData" class="hover:bg-foreground/[0.03] transition-colors group">
+                <td class="py-3.5 px-4 font-mono text-xs font-bold text-foreground">
+                  <div class="flex items-center gap-1.5"><span>{{ item.case_number }}</span></div>
+                  <span class="text-2xs text-muted-foreground block font-normal">IK Doc #{{ item.case_id }}</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-semibold text-foreground text-xs max-w-sm truncate" [title]="item.case_title">{{
+                    item.case_title }}</div>
+                  <a *ngIf="item.ik_url" [href]="item.ik_url" target="_blank"
+                    class="text-2xs text-primary hover:underline flex items-center w-fit gap-0.5 mt-0.5 opacity-80 group-hover:opacity-100">
+                    Indian Kanoon <lucide-icon [img]="icons.ExternalLink" [size]="9"></lucide-icon>
+                  </a>
+                </td>
+                <td class="py-3.5 px-4 text-xs text-muted-foreground">
+                  <div class="flex items-center gap-1.5">
+                    <lucide-icon [img]="icons.Building2" [size]="13"
+                      class="text-muted-foreground/70 shrink-0"></lucide-icon>
+                    <span class="truncate max-w-[140px]">{{ item.court }}</span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 text-xs font-medium text-foreground">
+                  <button (click)="isRulesModalOpen = true"
+                    class="px-2 py-0.5 rounded bg-foreground/[0.04] border border-border text-2xs font-semibold hover:border-primary/40 hover:text-primary transition-colors text-left"
+                    title="Click to inspect statutory rule">
+                    {{ item.deadline_type }}
+                  </button>
+                </td>
+                <td class="py-3.5 px-4 text-xs font-mono text-muted-foreground">{{ item.deadline_date }}</td>
+                <td class="py-3.5 px-4">
+                  <span *ngIf="item.status === 'BREACHED'"
+                    class="badge badge-error text-2xs flex items-center w-fit gap-1"><lucide-icon
+                      [img]="icons.AlertCircle" [size]="10"></lucide-icon> BREACHED ({{ mathAbs(item.days_remaining) }}d
+                    over)</span>
+                  <span *ngIf="item.status === 'APPROACHING'"
+                    class="badge badge-warning text-2xs flex items-center w-fit gap-1"><lucide-icon [img]="icons.Clock"
+                      [size]="10"></lucide-icon> APPROACHING ({{ item.days_remaining }}d)</span>
+                  <span *ngIf="item.status === 'ON_TRACK'"
+                    class="badge badge-success text-2xs flex items-center w-fit gap-1"><lucide-icon
+                      [img]="icons.CheckCircle" [size]="10"></lucide-icon> ON TRACK</span>
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                  <a routerLink="/gov/audit/{{ item.case_id }}"
+                    class="btn-primary flex items-center w-fit ml-auto gap-0 text-xs py-1.5 px-3">
+                    <span>View Audit</span>
+                    <lucide-icon [img]="icons.ChevronRight" [size]="13"></lucide-icon>
+                  </a>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer Guidance Notice -->
+    <div
+      class="p-4 rounded-xl bg-white rounded-[1.5rem] shadow-sm border border-black/5 border border-border/80 text-xs text-muted-foreground flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        <span>Deterministic date arithmetic computed per Commercial Courts Act, 2015 & amended CPC.</span>
+      </div>
+      <button (click)="isRulesModalOpen = true" class="text-2xs font-mono text-primary hover:underline shrink-0">
+        Review Statutory Formulations & Precedents →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div *ngIf="isRulesModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+  <div class="bg-card w-full max-w-2xl rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div class="flex items-center justify-between p-4 border-b border-border bg-muted/30">
+      <div class="flex items-center gap-2">
+        <lucide-icon [img]="icons.Scale" [size]="18" class="text-primary"></lucide-icon>
+        <h2 class="text-sm font-bold text-foreground">Statutory Rules Inspector</h2>
+      </div>
+      <button (click)="isRulesModalOpen = false" class="p-1 hover:bg-black/5 rounded-md transition-colors">
+        <lucide-icon [img]="icons.X" [size]="16" class="text-muted-foreground"></lucide-icon>
+      </button>
+    </div>
+    <div class="p-6 overflow-y-auto max-h-[60vh] text-sm text-foreground space-y-4">
+      <h3 class="font-bold text-base">Commercial Courts Act, 2015 - Timelines</h3>
+      <div class="bg-black/5 p-4 rounded-xl border border-black/10">
+        <p class="mb-2"><strong>Order VIII Rule 1 (Written Statement):</strong> The defendant shall, within 30 days from the date of service of summons on him, present a written statement of his defence.</p>
+        <p><strong>Proviso to Order VIII Rule 1:</strong> Where the defendant fails to file the written statement within the said period of 30 days, he shall be allowed to file the written statement on such other day, as may be specified by the Court, for reasons to be recorded in writing and on payment of such costs as the Court deems fit, but which shall not be later than <strong>120 days</strong> from the date of service of summons.</p>
+      </div>
+      <h3 class="font-bold text-base mt-6">Precedents Enforcing Timelines</h3>
+      <div class="bg-black/5 p-4 rounded-xl border border-black/10">
+        <p><em>SCG Contracts India Pvt. Ltd. v. K.S. Chamankar Infrastructure Pvt. Ltd. (2019)</em>: The Supreme Court held that the proviso to Order VIII Rule 1 is mandatory in commercial suits. The court has no power to extend the time beyond 120 days.</p>
+      </div>
+    </div>
+    <div class="p-4 border-t border-border bg-muted/10 flex justify-end">
+      <button (click)="isRulesModalOpen = false" class="btn-primary py-1.5 px-4 text-xs rounded-lg">Acknowledge</button>
+    </div>
+  </div>
+</div>
