@@ -161,3 +161,11 @@ ui-debug.log*
 data/legal/faiss/index.faiss
 data/legal/faiss/metadata.json
 data/legal/embeddings/
+
+# Sensitive Information
+backend/firebase-credentials.json
+backend/serviceAccountKey.json
+env
+env (1)
+keys.txt
+Not-Required/
